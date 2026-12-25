@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>꿀꺽 상어</title>
+<meta name="claude:search" content="A gentle Korean ocean game for young children. Birds can fly freely in the sky. Pick any of more than 750 animals across nine land regions (farm, forest, savanna, desert, jungle, swamp, dinosaur land, mountain, tundra), including Tylosaurus and many dinosaurs, from tabs (sea, fish, sky, bugs, farm, forest, savanna, desert, jungle, swamp, mountain, tundra, dinosaurs), play in portrait, landscape or full screen, steer by touch, mouse or arrow keys, and it lunges at nearby prey and eats by itself. Both ends of the sea lead onto land, each region with its own animals, and birds fly above. New animals arrive as the player levels up, and growth has no limit: the bigger the animal, the smaller the world looks. Nothing can hurt the player and the game never ends. Also: shark eating fish game, 상어 게임, 물고기 잡아먹기, 유아 게임.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f86b3">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--deep:#06395c;--foam:#f4fdff;--coral:#ff5a4e;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;word-break:keep-all;background:#0f86b3;color:var(--foam);font:17px/1.5 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app{position:fixed;inset:0;overflow:hidden}
+#game{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+#hud{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:flex-start;pointer-events:none}
+#stats{flex:1;max-width:420px}
+.row{display:flex;justify-content:space-between;align-items:baseline;text-shadow:0 2px 0 var(--deep)}
+#score,#lvl{white-space:nowrap}#score{font-size:32px;line-height:1.1}
+.bar{height:16px;margin-top:5px;border-radius:9px;background:var(--deep);border:3px solid var(--deep);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;border-radius:6px;background:var(--coral)}
+#xp i{background:var(--sun)}
+#len{font-size:15px;margin-top:3px;text-shadow:0 2px 0 var(--deep)}
+.sq{pointer-events:auto;height:44px;padding:0 13px;border-radius:13px;background:var(--deep);font-size:15px;margin-left:auto}
+.sq+.sq{margin-left:0}
+.over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;gap:18px;padding:calc(20px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px));overflow:auto}
+#menu{background:#06395c55}#menu.shade{background:#06395c99}
+h1{font-weight:400;font-size:clamp(42px,11vw,76px);line-height:1;margin:0;color:var(--foam);text-shadow:0 5px 0 var(--deep)}
+#menu p{margin:0}
+#sub{font-size:20px;text-shadow:0 2px 0 var(--deep);margin-top:12px!important;white-space:pre-line}
+#low{width:min(100%,960px);display:grid;gap:14px}
+#pick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}#pick button{width:calc(25% - 6px)}
+.wide #pick button{width:calc(12.5% - 7px)}.short.wide #pick button{width:calc(12.5% - 6px)}
+#pick button{padding:4px 0 6px;border-radius:16px;background:#35c5dc;border:3px solid var(--foam);color:var(--deep);font-size:13.5px;letter-spacing:-.4px;line-height:1.25;white-space:nowrap;box-shadow:0 4px 0 var(--deep)}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#tabs button{white-space:nowrap;letter-spacing:-.5px;padding:0}
+.wide #tabs{grid-template-columns:repeat(8,minmax(0,1fr))}.short #tabs button{font-size:12px;letter-spacing:-1px}
+#tabs button{height:44px;border-radius:14px;background:var(--deep);font-size:16px}
+#tabs button[aria-selected=true]{background:var(--foam);color:var(--deep)}
+#pick{min-height:300px;align-content:flex-start}
+#pick .long{font-size:13px;letter-spacing:-1px;white-space:normal;word-break:break-all;line-height:1.1}
+#view{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#view button{height:44px;padding:0 18px;border-radius:22px;background:var(--coral);font-size:16px}
+#note{flex-basis:100%;font-size:15px}
+/* 가로로 눕힌 휴대폰: 제목과 버튼을 한 줄로 모으고 동물 그림에 자리를 줌 */
+.short #menu{flex-flow:row wrap;justify-content:center;align-content:flex-start;gap:6px 10px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:12px}
+.short #menu>div,.short #low{display:contents}
+.short h1{font-size:26px;text-shadow:0 2px 0 var(--deep)}
+.short #sub,.short #how{display:none}
+.short #tabs,.short #pick{flex:0 0 100%}
+.short #btns button{height:40px!important;font-size:16px!important;box-shadow:none}
+.short #view button{height:40px}
+.short #tabs button{height:34px}
+.short #pick{gap:6px;min-height:0}
+.short #pick button{padding:0 0 4px}
+.short #hud{top:calc(6px + env(safe-area-inset-top,0px))}
+.short #score{font-size:22px}
+.short #stats{max-width:300px}
+.short #stats .bar{height:9px;border-width:2px;margin-top:2px}
+.short .sq{height:40px}
+#btns{display:flex;gap:10px;justify-content:center}
+#btns button{flex:1 1 auto;max-width:300px;padding:0 12px;white-space:nowrap;height:54px!important;border-radius:27px!important;font-size:19px!important}
+#pick button[aria-pressed=true]{background:var(--sun)}
+#pick button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--deep)}
+#pick canvas{display:block;width:100%;aspect-ratio:3/2;pointer-events:none}
+#how{font-size:16px;text-shadow:0 2px 0 var(--deep)}
+#again{height:48px;border-radius:24px;background:var(--deep);font-size:18px}
+#go{height:66px;border-radius:33px;background:var(--sun);color:var(--deep);font-size:27px;box-shadow:0 6px 0 var(--deep)}
+#go:active{transform:translateY(5px);box-shadow:0 1px 0 var(--deep)}
+/* 설치한 앱에서는 이미 전체 화면이라 버튼을 숨김 */
+@media (display-mode:fullscreen),(display-mode:standalone){#view{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="game" aria-label="상어 게임 화면"></canvas>
+<div id="hud" hidden>
+  <div id="stats">
+    <div class="row"><span id="score">0</span><span id="lvl">1단계</span></div>
+    <div class="bar" id="xp" role="img" aria-label="성장"><i></i></div>
+    <div id="len"></div>
+  </div>
+  <button class="sq" id="snd">소리 켬</button>
+  <button class="sq" id="pause">메뉴</button>
+</div>
+<div class="over" id="menu">
+  <div><h1 id="ttl">꿀꺽 상어</h1><p id="sub">누구로 놀까요? 누르면 바로 시작해요</p></div>
+  <div id="low">
+    <div id="btns"><button id="go" hidden>계속하기</button><button id="again" hidden>처음부터 동물 고르기</button></div>
+    <div id="view"><button id="full">전체 화면</button><p id="note" role="status" hidden></p></div>
+    <div id="tabs" role="tablist"></div>
+    <div id="pick"></div>
+    <p id="how">한 번 누르면 그쪽으로 쭉 가요<br>가까이 가면 꿀꺽! 바다 끝에는 육지가 있어요</p>
+  </div>
+</div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('game'),main=cv.getContext('2d');let c=main;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TAU=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const WW=5400,WH=1900,BW=2000,LAND=BW*9,ALL=WW+LAND*2; // ALL: 한 바퀴 길이
+// 바다 양쪽 끝(x<0, x>WW)은 육지. ground: 바닥 높이, y=0이 수면
+// 양쪽 모두 같은 순서로 이어지는 지역. soil: 흙, 윗면, 밝은 윗면
+const ZONES=[
+  {name:'숲',soil:['#a87445','#5fb548','#84d460'],hill:['#8fd07a','#a5dc8c','#7cc46c'],tint:[120,200,240,0],trees:[1,2,3,1]},
+  {name:'사막',soil:['#d9a55c','#f0c878','#fbe0a0'],hill:['#f3d08c','#e9bd70','#f8dda6'],tint:[255,186,92,.42],trees:[4,4,5,0]},
+  {name:'늪지',soil:['#5a4a35','#4f7a3e','#7da052'],hill:['#5f8a5c','#4d7650','#739c66'],tint:[126,160,96,.5],trees:[6,7,6,7]},
+  {name:'공룡 땅',soil:['#8a4a35','#6f9a3c','#a3c254'],hill:['#b0705a','#8fae58','#a2614e'],tint:[255,140,84,.42],trees:[8,8,0,5]},
+  {name:'툰드라',soil:['#9db9cc','#dceef8','#ffffff'],hill:['#d3e8f4','#bcd9ea','#e8f5fb'],tint:[222,236,255,.6],trees:[10,10,11,10]},
+  {name:'농장',soil:['#a87445','#7cc254','#9bd86c'],hill:['#9bd884','#b0e29a','#8fd07a'],tint:[150,215,245,0],trees:[13,14,1,12,13,20]},
+  {name:'사바나',soil:['#b8894a','#d9c36a','#eadb8a'],hill:['#e3cf7a','#d4bb62','#eedd94'],tint:[255,214,120,.3],trees:[15,15,16,17,17]},
+  {name:'정글',soil:['#5a4028','#2f8f4a','#4fb85f'],hill:['#2f7f4a','#27703f','#3c9457'],tint:[120,200,150,.35],trees:[18,18,19,0,8]},
+  {name:'산',soil:['#7a7f88','#8fa38a','#b4c4ae'],hill:['#8f98a3','#7d8792','#a3acb6'],tint:[190,210,235,.35],trees:[2,2,5,10,5]}
+];
+// 바다에서 가까운 순서: 농장, 숲, 사바나, 사막, 정글, 늪지, 공룡 땅, 산, 툰드라
+const ORDER=[5,0,6,1,7,2,3,8,4],NZ=ORDER.length,POS=[];ORDER.forEach((id,j)=>POS[id]=j);
+const zone=x=>{let d=-Math.min(x,WW-x);if(d>LAND)d=2*LAND-d;return d<0?-1:ORDER[Math.min(NZ-1,d/BW|0)]};
+const inland=x=>Math.min(x,WW-x);
+const ground=x=>{let d=inland(x);if(d<-LAND)d=-2*LAND-d;if(d>=900)return WH-24;if(d<=0)return -50-Math.sin(d*.006)*14;const u=d/900;return -50+(WH+26)*u*u*(3-2*u)};
+// lv: 먹을 수 있는 단계, n: 바다에 풀어 두는 수
+// lv 단계가 되면 처음 등장. hk: 포식자 그림을 함께 씀
+const T={
+  anchovy:{r:11,lv:1,sp:45,n:200,name:'멸치'},
+  shrimp:{r:12,lv:1,sp:35,n:80,name:'새우'},
+  tang:{r:16,lv:2,sp:50,n:50,name:'블루탱'},
+  clown:{r:16,lv:2,sp:45,n:50,name:'흰동가리'},
+  butter:{r:19,lv:3,sp:42,n:45,name:'나비고기'},
+  star:{r:18,lv:3,sp:6,n:20,name:'불가사리',up:1,floor:1},
+  horse:{r:20,lv:4,sp:20,n:28,name:'해마',up:1},
+  crab:{r:20,lv:4,sp:32,n:16,name:'꽃게',up:1,floor:1},
+  squid:{r:24,lv:5,sp:60,n:26,name:'오징어'},
+  nauti:{r:22,lv:5,sp:22,n:18,name:'앵무조개',up:1},
+  puffer:{r:24,lv:6,sp:30,n:24,name:'복어'},
+  lobster:{r:26,lv:6,sp:26,n:12,name:'바닷가재',up:1,floor:1},
+  jelly:{r:26,lv:7,sp:14,n:18,name:'해파리'},
+  octo:{r:32,lv:8,sp:24,n:14,name:'문어',up:1},
+  piranha:{hk:'piranha',r:28,lv:8,sp:60,n:18,name:'피라냐'},
+  angler:{r:32,lv:9,sp:32,n:14,name:'아귀',deep:1},
+  salmon:{r:32,lv:9,sp:70,n:20,name:'연어'},
+  turtle:{r:36,lv:10,sp:38,n:14,name:'바다거북'},
+  eel:{hk:'eel',r:44,lv:11,sp:45,n:14,name:'뱀장어'},
+  tuna:{r:38,lv:12,sp:75,n:18,name:'참치'},
+  penguin:{r:34,lv:12,sp:80,n:14,name:'펭귄'},
+  barra:{r:44,lv:13,sp:65,n:12,name:'꼬치고기'},
+  ray:{r:48,lv:14,sp:45,n:12,name:'가오리'},
+  seal:{hk:'seal',r:54,lv:15,sp:60,n:11,name:'물범'},
+  sword:{r:54,lv:16,sp:90,n:10,name:'황새치'},
+  dolphin:{hk:'dolphin',r:64,lv:17,sp:85,n:10,name:'돌고래'},
+  sun:{r:66,lv:18,sp:25,n:8,name:'개복치',up:1},
+  saw:{hk:'saw',r:74,lv:19,sp:50,n:8,name:'톱상어'},
+  beluga:{hk:'beluga',r:80,lv:20,sp:50,n:7,name:'벨루가'},
+  narwhal:{hk:'narwhal',r:82,lv:21,sp:55,n:7,name:'일각돌고래'},
+  croc:{hk:'croc',r:88,lv:22,sp:45,n:7,name:'바다악어'},
+  hammer:{hk:'hammer',r:92,lv:23,sp:65,n:6,name:'귀상어'},
+  wshark:{r:92,lv:24,sp:40,n:6,name:'고래상어'},
+  white:{hk:'white',r:100,lv:25,sp:65,n:6,name:'백상아리'},
+  orca:{hk:'orca',r:106,lv:26,sp:65,n:5,name:'범고래'},
+  plesi:{hk:'plesi',r:114,lv:27,sp:45,n:5,name:'수장룡'},
+  mosa:{hk:'mosa',r:122,lv:28,sp:55,n:5,name:'모사사우루스'},
+  sperm:{hk:'sperm',r:132,lv:29,sp:35,n:4,name:'향유고래'},
+  whale:{hk:'whale',r:146,lv:30,sp:35,n:4,name:'고래'},
+  // 새: sky는 하늘, float는 물 위
+  duck:{r:18,lv:2,sp:26,n:12,name:'오리',up:1,float:1,bd:{c:'#a9793f',b:'#f0dfbf',hd:'#1f8a5b',bc:'#ffb02e',bl:.55,n:[.75,-.65],swim:1}},
+  swan:{r:28,lv:5,sp:26,n:8,name:'백조',up:1,float:1,bd:{c:'#ffffff',b:'#e3edf3',bc:'#ff8a2e',bl:.45,n:[.95,-1.35],swim:1}},
+  parrot:{r:17,lv:3,sp:75,n:12,name:'앵무새',up:1,sky:1,bd:{c:'#e8382f',w:'#2f7bff',b:'#ffd23f',bc:'#2c2c2c',bl:.35,hook:1,tl:1.5}},
+  toucan:{r:20,lv:6,sp:60,n:10,name:'큰부리새',up:1,sky:1,bd:{c:'#1d2530',b:'#ffffff',bc:'#ff9d2e',bl:1.1,fat:1}},
+  owl:{r:22,lv:8,sp:50,n:9,name:'부엉이',up:1,sky:1,bd:{c:'#8a6238',w:'#6b4825',b:'#e8cfa0',bc:'#ffb02e',bl:.2,hs:.62,big:1,ear:1}},
+  pelican:{r:28,lv:10,sp:55,n:9,name:'펠리컨',up:1,sky:1,bd:{c:'#fbf7ee',w:'#c9d2da',b:'#ffffff',bc:'#ffb347',bl:1.35,fat:1}},
+  flam:{r:26,lv:12,sp:55,n:9,name:'홍학',up:1,sky:1,bd:{c:'#ff8fb3',w:'#f0608f',b:'#ffc4d6',bc:'#2c2c2c',bl:.4,hook:1,n:[1.3,-.7],lg:1}},
+  eagle:{r:36,lv:15,sp:85,n:8,name:'독수리',up:1,sky:1,bd:{c:'#5b3d24',w:'#452c18',b:'#7a5636',hd:'#ffffff',bc:'#ffc21a',bl:.5,hook:1}},
+  crane:{r:38,lv:18,sp:60,n:7,name:'두루미',up:1,sky:1,bd:{c:'#ffffff',w:'#2c3440',b:'#eef3f6',hd:'#e8382f',bc:'#8a8f5a',bl:.7,n:[1.4,-.4],lg:1}},
+  ptera:{r:62,lv:9,sp:75,n:6,name:'프테라노돈',up:1,sky:1,bi:3,bd:{c:'#c98a4b',w:'#a5652c',b:'#f0d3a6',bc:'#e0b070',bl:1,crest:1}},
+  // 육지 동물
+  rabbit:{r:16,lv:1,sp:45,n:14,name:'토끼',land:1,an:{c:'#f3ece2',k:'#cdbfae',l:.9,b:.6,g:.3,n:[.95,-.55],hs:.45,ear:'long',tail:'puff'}},
+  mouse:{r:13,lv:2,sp:50,n:12,name:'생쥐',land:1,an:{c:'#a7adb5',k:'#7d848d',l:.9,b:.55,g:.25,n:[.95,-.2],hs:.42,ear:'round',tail:'line',sn:.3}},
+  chick:{r:18,lv:3,sp:35,n:14,name:'닭',up:1,land:1,bd:{c:'#ffffff',w:'#e6e0d4',b:'#ffffff',bc:'#ffb02e',bl:.35,n:[.75,-.75],walk:.6,comb:1}},
+  squir:{r:18,lv:4,sp:55,n:12,name:'다람쥐',land:1,an:{c:'#c9793a',k:'#96531f',belly:'#ffe6c4',l:.8,b:.5,g:.3,n:[.85,-.5],hs:.42,ear:'tri',tail:'bush'}},
+  racc:{r:24,lv:5,sp:40,n:10,name:'너구리',land:1,an:{c:'#8b8378',k:'#4a443d',l:.95,b:.58,g:.35,n:[1,-.35],hs:.45,ear:'round',tail:'bush',mask:1}},
+  fox:{r:28,lv:6,sp:60,n:9,name:'여우',land:1,an:{c:'#f07a26',k:'#5a2c12',belly:'#fff3e0',l:1,b:.45,g:.55,n:[1.05,-.5],hs:.4,ear:'tri',tail:'bush',sn:.45}},
+  pig:{r:32,lv:7,sp:32,n:9,name:'돼지',land:1,an:{c:'#ffb0bd',k:'#ea8a9c',l:1,b:.66,g:.35,n:[1,-.2],hs:.46,ear:'tri',tail:'line',sn:.35,pig:1}},
+  sheep:{r:34,lv:8,sp:30,n:9,name:'양',land:1,an:{c:'#fbf8f0',k:'#4d4640',l:.95,b:.65,g:.45,n:[1.05,-.35],hs:.36,ear:'round',tail:'puff',wool:1,face:'#4d4640'}},
+  deer:{r:38,lv:9,sp:65,n:8,name:'사슴',land:1,an:{c:'#c58446',k:'#8a5526',belly:'#fff0d9',l:.95,b:.45,g:.85,n:[1.15,-1.05],hs:.32,ear:'tri',tail:'puff',spot:'#fff0d9',horn:'antler',sn:.4}},
+  ostr:{r:36,lv:10,sp:85,n:7,name:'타조',up:1,land:1,bd:{c:'#2b2f36',w:'#f2efe8',b:'#2b2f36',hd:'#e6b9a0',nc:'#e6b9a0',bc:'#e09a5a',bl:.4,n:[.95,-1.6],walk:1.2,hs:.24}},
+  wolf:{r:40,lv:11,sp:65,n:7,name:'늑대',land:1,an:{c:'#a88f74',k:'#6b5742',belly:'#efe4d4',l:1,b:.46,g:.6,n:[1.1,-.5],hs:.38,ear:'tri',tail:'bush',sn:.5}},
+  zebra:{r:46,lv:12,sp:70,n:7,name:'얼룩말',land:1,an:{c:'#ffffff',k:'#23282e',l:1,b:.5,g:.75,n:[1.2,-.95],hs:.33,ear:'tri',tail:'line',stripe:'#23282e',sn:.5}},
+  cow:{r:52,lv:13,sp:32,n:7,name:'젖소',land:1,an:{c:'#ffffff',k:'#3a3330',l:1.05,b:.6,g:.5,n:[1.15,-.45],hs:.38,ear:'round',tail:'line',patch:'#3a3330',horn:'short',sn:.4,snc:'#ffb0bd'}},
+  lion:{r:54,lv:10,sp:55,n:6,name:'사자',land:1,an:{c:'#e8ab4c',k:'#a8631f',belly:'#f9dda5',l:1,b:.5,g:.55,n:[1,-.5],hs:.42,ear:'round',tail:'tuft',mane:'#a8631f',sn:.32}},
+  tigr:{r:56,lv:13,sp:60,n:6,name:'호랑이',land:1,an:{c:'#f58a26',k:'#2b1d14',belly:'#fff3e0',l:1.05,b:.5,g:.52,n:[1.05,-.45],hs:.44,ear:'round',tail:'line',stripe:'#2b1d14',sn:.32,snc:'#fff3e0'}},
+  bear:{r:64,lv:12,sp:42,n:6,name:'곰',land:1,an:{c:'#7a4d2b',k:'#54331a',l:1,b:.68,g:.45,n:[1.05,-.4],hs:.45,ear:'round',tail:'puff',sn:.35,snc:'#c99a6b'}},
+  hippo:{r:72,lv:15,sp:30,n:5,name:'하마',land:1,bi:2,an:{c:'#9a86a4',k:'#705d7a',belly:'#dcbfc9',l:1.05,b:.66,g:.28,n:[1.1,-.2],hs:.46,ear:'round',tail:'line',sn:.62,snc:'#b79fbf'}},
+  rhino:{r:78,lv:19,sp:40,n:5,name:'코뿔소',land:1,an:{c:'#8f979e',k:'#666e75',l:1.05,b:.62,g:.4,n:[1.1,-.2],hs:.42,ear:'tri',tail:'line',sn:.5,horn:'nose'}},
+  giraf:{r:78,lv:16,sp:50,n:5,name:'기린',land:1,an:{c:'#ffce5c',k:'#a8661f',belly:'#fff0c9',l:.85,b:.45,g:.95,n:[1.1,-2],hs:.26,ear:'tri',tail:'tuft',spot:'#b8742a',horn:'short',sn:.4,nw:.34}},
+  eleph:{r:98,lv:18,sp:35,n:5,name:'코끼리',land:1,an:{c:'#8fa3b3',k:'#687b8a',l:1,b:.72,g:.5,n:[1,-.45],hs:.46,ear:'big',tail:'line',trunk:1}},
+  trice:{r:104,lv:14,sp:35,n:4,name:'트리케라톱스',land:1,bi:3,an:{c:'#7fae5a',k:'#54803a',belly:'#e8eebf',l:1.05,b:.62,g:.4,n:[1.1,-.25],hs:.44,tail:'thick',horn:'tri',frill:'#e08a4a',sn:.45}},
+  trex:{r:112,lv:17,sp:55,n:5,name:'티라노사우루스',land:1,bi:3,art:'trex',foot:1.15},
+  brach:{r:128,lv:20,sp:30,n:3,name:'브라키오사우루스',land:1,bi:3,an:{c:'#5fa39a',k:'#3f7a72',belly:'#dcefd9',l:1,b:.55,g:.6,n:[1.35,-1.9],hs:.22,tail:'thick',sn:.4,nw:.36}},
+  // 사막
+  jerb:{r:13,lv:1,sp:55,n:13,name:'사막쥐',land:1,bi:1,an:{c:'#e8b878',k:'#b98546',belly:'#fff3dc',l:.8,b:.55,g:.4,n:[.85,-.45],hs:.45,ear:'round',tail:'tuft'}},
+  lizard:{r:18,lv:2,sp:50,n:12,name:'도마뱀',land:1,bi:1,art:'lizard',a:['#e0a03c','#a8691c'],foot:.45},
+  scorp:{r:20,lv:3,sp:28,n:11,name:'전갈',land:1,bi:1,art:'scorp',foot:.5},
+  rattle:{r:26,lv:4,sp:35,n:9,name:'방울뱀',land:1,bi:1,art:'snake',a:['#d9b26a','#8a5a2b'],foot:.3},
+  meer:{r:22,lv:4,sp:30,n:11,name:'미어캣',land:1,bi:1,art:'meer',foot:1.2},
+  fennec:{r:22,lv:5,sp:60,n:10,name:'사막여우',land:1,bi:1,an:{c:'#f7d79c',k:'#d1a25e',belly:'#fffaf0',l:.95,b:.45,g:.5,n:[1,-.5],hs:.42,ear:'huge',tail:'bush',sn:.35}},
+  arma:{r:28,lv:7,sp:30,n:8,name:'아르마딜로',land:1,bi:1,an:{c:'#b89a7a',k:'#806347',l:1,b:.62,g:.25,n:[1.05,.05],hs:.34,ear:'tri',tail:'thick',shell:1,sn:.4}},
+  wart:{r:36,lv:8,sp:45,n:7,name:'혹멧돼지',land:1,bi:1,an:{c:'#9a7356',k:'#5f432f',l:1,b:.58,g:.4,n:[1.1,-.1],hs:.44,ear:'tri',tail:'tuft',sn:.5,pig:1,tusk:.6}},
+  oryx:{r:44,lv:9,sp:70,n:7,name:'오릭스',land:1,bi:1,an:{c:'#f2e6d2',k:'#5a4636',l:1,b:.5,g:.75,n:[1.15,-.8],hs:.34,ear:'tri',tail:'tuft',sn:.45,horn:'long',mask:1}},
+  hyena:{r:42,lv:11,sp:55,n:7,name:'하이에나',land:1,bi:1,an:{c:'#c9a878',k:'#6e5438',l:1,b:.52,g:.55,n:[1.05,-.5],hs:.42,ear:'round',tail:'tuft',spot:'#6e5438',sn:.42,snc:'#6e5438'}},
+  camel:{r:68,lv:13,sp:40,n:6,name:'낙타',land:1,bi:1,an:{c:'#d9a765',k:'#a87439',l:1,b:.5,g:.85,n:[1.3,-1],hs:.32,ear:'round',tail:'tuft',hump:1,sn:.42,nw:.3}},
+  // 늪지
+  frog:{r:15,lv:1,sp:45,n:14,name:'개구리',land:1,bi:2,art:'frog',foot:.6},
+  snail:{r:17,lv:2,sp:10,n:11,name:'달팽이',land:1,bi:2,art:'snail',foot:.55},
+  newt:{r:20,lv:3,sp:35,n:10,name:'도롱뇽',land:1,bi:2,art:'lizard',a:['#3b4a5c','#ff7a3c'],foot:.45},
+  tort:{r:26,lv:5,sp:18,n:9,name:'늪거북',land:1,bi:2,art:'tort',foot:.6},
+  snake:{r:30,lv:6,sp:40,n:8,name:'물뱀',land:1,bi:2,art:'snake',a:['#5fa04a','#2f6330'],foot:.3},
+  beaver:{r:28,lv:7,sp:35,n:9,name:'비버',land:1,bi:2,an:{c:'#8f5a33',k:'#5c3719',l:.95,b:.62,g:.28,n:[1,-.3],hs:.45,ear:'round',tail:'flat',sn:.35,snc:'#c4925f',teeth:1}},
+  otter:{r:32,lv:8,sp:60,n:9,name:'수달',land:1,bi:2,an:{c:'#7a5a42',k:'#4e3727',belly:'#e8d3b8',l:1.2,b:.42,g:.28,n:[1.25,-.35],hs:.38,ear:'round',tail:'thick',sn:.35,snc:'#e8d3b8'}},
+  heron:{r:28,lv:9,sp:35,n:8,name:'왜가리',land:1,bi:2,bd:{c:'#8fa3b8',w:'#5f748c',b:'#eef3f7',hd:'#ffffff',nc:'#ffffff',bc:'#ffb02e',bl:.9,n:[.95,-1.4],walk:1.1,hs:.26}},
+  capy:{r:42,lv:10,sp:30,n:8,name:'카피바라',land:1,bi:2,an:{c:'#a8763f',k:'#7a5128',l:1.05,b:.66,g:.35,n:[1.1,-.4],hs:.42,ear:'round',tail:'none',sn:.5}},
+  tapir:{r:50,lv:12,sp:38,n:7,name:'맥',land:1,bi:2,an:{c:'#2f343b',k:'#1c2025',belly:'#eef1f3',l:1.05,b:.62,g:.42,n:[1.1,-.3],hs:.42,ear:'round',tail:'puff',sn:.5,saddle:1}},
+  gator:{hk:'croc',r:78,lv:14,sp:40,n:6,name:'악어',land:1,bi:2,foot:.33},
+  buff:{r:72,lv:16,sp:38,n:6,name:'물소',land:1,bi:2,an:{c:'#4a4a52',k:'#2e2e35',l:1.05,b:.64,g:.45,n:[1.1,-.35],hs:.42,ear:'tri',tail:'tuft',sn:.48,snc:'#6d6d78',horn:'buff'}},
+  anac:{r:84,lv:18,sp:35,n:5,name:'아나콘다',land:1,bi:2,art:'snake',a:['#7d8f3a','#37451c'],foot:.3},
+  // 공룡 땅
+  baby:{r:20,lv:1,sp:35,n:12,name:'아기 공룡',land:1,bi:3,an:{c:'#7ad0b8',k:'#4a9c86',belly:'#eafff5',l:.85,b:.6,g:.35,n:[.95,-.95],hs:.5,tail:'thick',sn:.25,nw:.4}},
+  egg:{r:19,lv:2,sp:18,n:11,name:'공룡알',land:1,bi:3,art:'egg',foot:1.15},
+  compy:{r:22,lv:3,sp:65,n:12,name:'꼬마 공룡',land:1,bi:3,art:'trex',a:['#8bc24a','#4f7f22'],foot:1.15},
+  raptor:{r:40,lv:6,sp:80,n:9,name:'랩터',land:1,bi:3,art:'trex',a:['#4a86c9','#26507f'],foot:1.15},
+  pachy:{r:48,lv:8,sp:55,n:7,name:'박치기 공룡',land:1,bi:3,art:'trex',a:['#c98fd6','#84539a','dome'],foot:1.15},
+  ankyl:{r:68,lv:10,sp:28,n:6,name:'안킬로사우루스',land:1,bi:3,an:{c:'#c49a5a',k:'#8a6430',belly:'#f3e2b8',l:1.1,b:.55,g:.3,n:[1.15,-.05],hs:.36,tail:'club',armor:1,sn:.42}},
+  stego:{r:80,lv:12,sp:30,n:6,name:'스테고사우루스',land:1,bi:3,an:{c:'#5f9e6e',k:'#39704a',belly:'#e3f0c9',l:1.05,b:.6,g:.42,n:[1.2,.05],hs:.28,tail:'thick',plates:'#ff9a4a',sn:.4}},
+  para:{r:88,lv:15,sp:42,n:5,name:'파라사우롤로푸스',land:1,bi:3,an:{c:'#e0925a',k:'#a85c2a',belly:'#ffe9cc',l:1,b:.55,g:.6,n:[1.2,-1.05],hs:.32,tail:'thick',crest:1,sn:.5}},
+  spino:{r:116,lv:21,sp:50,n:4,name:'스피노사우루스',land:1,bi:3,art:'trex',a:['#6a7fb8','#3a4a80','sail'],foot:1.15},
+  // 툰드라
+  hare:{r:17,lv:1,sp:55,n:13,name:'북극토끼',land:1,bi:4,an:{c:'#ffffff',k:'#b8c9d6',l:.9,b:.6,g:.3,n:[.95,-.55],hs:.45,ear:'long',tail:'puff'}},
+  pengu:{r:22,lv:2,sp:22,n:14,name:'아기 펭귄',land:1,bi:4,art:'pengu',foot:1.05},
+  afox:{r:28,lv:4,sp:60,n:10,name:'북극여우',land:1,bi:4,an:{c:'#f7fbff',k:'#a9bccb',l:1,b:.47,g:.5,n:[1.05,-.5],hs:.4,ear:'tri',tail:'bush',sn:.42}},
+  pup:{hk:'seal',r:34,lv:5,sp:22,n:10,name:'아기 물범',land:1,bi:4,foot:.36},
+  snowy:{r:24,lv:6,sp:50,n:10,name:'흰올빼미',up:1,sky:1,bi:4,bd:{c:'#ffffff',w:'#dfe8ef',b:'#eef4f8',bc:'#3a4650',bl:.2,hs:.62,big:1}},
+  rein:{r:46,lv:8,sp:60,n:8,name:'순록',land:1,bi:4,an:{c:'#9a7354',k:'#5c4230',belly:'#efe5d8',l:1,b:.52,g:.7,n:[1.15,-.75],hs:.35,ear:'tri',tail:'puff',horn:'antler',sn:.45,red:1}},
+  awolf:{r:46,lv:10,sp:65,n:7,name:'북극늑대',land:1,bi:4,an:{c:'#eef3f7',k:'#9fb0bd',l:1,b:.48,g:.6,n:[1.1,-.5],hs:.4,ear:'tri',tail:'bush',sn:.5}},
+  walrus:{r:66,lv:13,sp:22,n:6,name:'바다코끼리',land:1,bi:4,art:'walrus',foot:.62},
+  musk:{r:74,lv:15,sp:32,n:6,name:'사향소',land:1,bi:4,an:{c:'#5f4330',k:'#3a281b',l:1.05,b:.66,g:.38,n:[1.05,-.2],hs:.42,ear:'none',tail:'none',shag:1,horn:'buff',sn:.42,snc:'#cbb59c'}},
+  polar:{r:68,lv:7,sp:45,n:7,name:'북극곰',land:1,bi:4,art:'polar',foot:.97},
+  mammo:{r:112,lv:22,sp:32,n:5,name:'매머드',land:1,bi:4,an:{c:'#8a5a36',k:'#5a3820',l:1,b:.74,g:.48,n:[1,-.5],hs:.5,ear:'round',tail:'tuft',trunk:1,shag:1}},
+  // 추가 바다 생물
+  mack:{r:19,lv:3,sp:70,n:20,name:'고등어',art:'fishy',a:['#4f8fb8','#23506e','#f2f8fb',.38,'#23506e']},
+  bream:{r:22,lv:4,sp:45,n:16,name:'참돔',art:'fishy',a:['#ff7a70','#c9443c','#ffe3dc',.62]},
+  koi:{r:26,lv:6,sp:35,n:14,name:'잉어',art:'fishy',a:['#ffffff','#e2622a','#fff6ec',.5,'#ff7a35']},
+  blob:{r:28,lv:7,sp:15,n:10,name:'블롭피시',art:'fishy',a:['#f7b7b2','#d98a86','#ffe0dc',.72,0,'blob'],deep:1},
+  cat:{r:36,lv:9,sp:35,n:11,name:'메기',art:'fishy',a:['#6d6a58','#48463a','#e6e0c4',.45,0,'cat']},
+  ribbon:{hk:'ribbon',r:46,lv:10,sp:55,n:10,name:'갈치'},
+  kcrab:{r:46,lv:13,sp:25,n:6,name:'킹크랩',up:1,floor:1,art:'crab'},
+  lion2:{hk:'lion2',r:60,lv:14,sp:65,n:8,name:'바다사자'},
+  dugong:{hk:'dugong',r:76,lv:18,sp:30,n:7,name:'듀공'},
+  dunk:{hk:'dunk',r:88,lv:20,sp:50,n:5,name:'갑옷물고기'},
+  mako:{hk:'mako',r:92,lv:21,sp:95,n:5,name:'청상아리'},
+  tiger:{hk:'tiger',r:98,lv:24,sp:60,n:5,name:'뱀상어'},
+  hump:{hk:'hump',r:138,lv:28,sp:35,n:4,name:'혹등고래'},
+  mega:{hk:'mega',r:140,lv:29,sp:60,n:4,name:'메갈로돈'},
+  // 추가 새
+  sparr:{r:13,lv:1,sp:65,n:14,name:'참새',up:1,sky:1,bd:{c:'#a87445',w:'#7a4f2b',b:'#f3e3cc',bc:'#4a3a2c',bl:.25}},
+  swall:{r:15,lv:2,sp:95,n:12,name:'제비',up:1,sky:1,bd:{c:'#27406b',w:'#182c4d',b:'#ffffff',bc:'#2c2c2c',bl:.2,tl:2}},
+  pigeon:{r:18,lv:4,sp:60,n:12,name:'비둘기',up:1,sky:1,bd:{c:'#a4afbd',w:'#7b8796',b:'#cfd8e0',hd:'#5f7f86',bc:'#4a4a4a',bl:.25}},
+  crow:{r:21,lv:7,sp:65,n:10,name:'까마귀',up:1,sky:1,bd:{c:'#2b2f3a',w:'#1b1e27',b:'#3d4351',bc:'#15171d',bl:.55}},
+  wood:{r:20,lv:9,sp:60,n:9,name:'딱따구리',up:1,sky:1,bd:{c:'#2a2d33',w:'#ffffff',b:'#f4ead8',hd:'#e8382f',bc:'#d9c89a',bl:.75}},
+  falcon:{r:30,lv:13,sp:115,n:8,name:'매',up:1,sky:1,bd:{c:'#5f7288',w:'#44566a',b:'#f3e9d6',bc:'#ffc21a',bl:.35,hook:1}},
+  alba:{r:42,lv:17,sp:80,n:7,name:'알바트로스',up:1,sky:1,bd:{c:'#ffffff',w:'#3a424d',b:'#f3f6f8',bc:'#ffb6a0',bl:.75,hook:1}},
+  // 날벌레
+  bfly:{r:14,lv:1,sp:35,n:16,name:'나비',up:1,sky:1,art:'bfly',a:['#ff8fc0','#ffd23f']},
+  bee:{r:12,lv:1,sp:50,n:14,name:'꿀벌',up:1,sky:1,art:'bee',a:['#ffc928','#33271a']},
+  lady:{r:12,lv:2,sp:40,n:12,name:'무당벌레',up:1,sky:1,art:'bee',a:['#e8382f','#241a1a','dot']},
+  dfly:{r:16,lv:3,sp:85,n:12,name:'잠자리',up:1,sky:1,art:'dfly'},
+  // 추가 초원
+  hedge:{r:16,lv:2,sp:25,n:11,name:'고슴도치',land:1,an:{c:'#a87f58',k:'#5d4330',belly:'#ffe9cc',l:.95,b:.62,g:.22,n:[.95,.05],hs:.4,ear:'round',armor:1,sn:.3}},
+  goose:{r:22,lv:4,sp:35,n:9,name:'거위',up:1,land:1,bd:{c:'#ffffff',w:'#e3e8ec',b:'#ffffff',bc:'#ff9d2e',bl:.45,n:[.85,-1.2],walk:.6}},
+  skunk:{r:22,lv:5,sp:35,n:9,name:'스컹크',land:1,an:{c:'#2b2e35',k:'#17191e',belly:'#ffffff',l:.95,b:.5,g:.35,n:[1,-.3],hs:.38,ear:'round',tail:'bush',sn:.3}},
+  goat:{r:32,lv:7,sp:45,n:8,name:'염소',land:1,an:{c:'#f4efe4',k:'#a79c88',l:.95,b:.55,g:.55,n:[1.1,-.65],hs:.36,ear:'tri',tail:'puff',horn:'short',sn:.4}},
+  monkey:{r:28,lv:6,sp:60,n:9,name:'원숭이',land:1,an:{c:'#9a6236',k:'#6b4020',l:.8,b:.52,g:.55,n:[.9,-.7],hs:.48,ear:'round',tail:'line',sn:.4,snc:'#f3cfa6'}},
+  koala:{r:30,lv:8,sp:20,n:8,name:'코알라',land:1,an:{c:'#a3abb5',k:'#7c858f',belly:'#eef1f4',l:.8,b:.62,g:.3,n:[.85,-.5],hs:.52,ear:'round',sn:.3,snc:'#4a525b'}},
+  donk:{r:40,lv:9,sp:45,n:7,name:'당나귀',land:1,an:{c:'#9b9590',k:'#5f5a56',belly:'#efeae4',l:1,b:.52,g:.6,n:[1.15,-.75],hs:.36,ear:'long',tail:'tuft',sn:.48,snc:'#efeae4'}},
+  chee:{r:44,lv:11,sp:125,n:7,name:'치타',land:1,an:{c:'#f7c564',k:'#a9762a',belly:'#fff3d6',l:1.1,b:.42,g:.65,n:[1.15,-.5],hs:.36,ear:'round',tail:'tuft',spot:'#4a3216',sn:.3}},
+  horse2:{r:52,lv:12,sp:85,n:7,name:'말',land:1,an:{c:'#a8623a',k:'#5a2f18',l:1,b:.52,g:.8,n:[1.2,-1],hs:.34,ear:'tri',tail:'bush',sn:.5,mn:'#3f2010'}},
+  leop:{r:48,lv:14,sp:75,n:6,name:'표범',land:1,an:{c:'#eeb04a',k:'#8a5a1c',belly:'#fff0cf',l:1.05,b:.46,g:.5,n:[1.05,-.45],hs:.42,ear:'round',tail:'line',spot:'#3b2812',sn:.32}},
+  panda:{r:56,lv:15,sp:28,n:6,name:'판다',land:1,an:{c:'#ffffff',k:'#23282e',lc:'#23282e',l:.95,b:.66,g:.4,n:[1,-.45],hs:.48,ear:'round',tail:'puff',mask:1,sn:.3}},
+  goril:{r:62,lv:17,sp:40,n:6,name:'고릴라',land:1,an:{c:'#3f444e',k:'#262a31',l:.9,b:.66,g:.52,n:[.9,-.75],hs:.46,ear:'round',sn:.42,snc:'#747b86'}},
+  bison:{r:74,lv:20,sp:45,n:5,name:'들소',land:1,an:{c:'#7a4f30',k:'#432a18',l:1.05,b:.68,g:.38,n:[1.1,-.1],hs:.46,ear:'none',tail:'tuft',horn:'short',shag:1,sn:.4}},
+  // 추가 사막
+  iguana:{r:24,lv:6,sp:35,n:9,name:'이구아나',land:1,bi:1,art:'lizard',a:['#6fae4a','#3c7030'],foot:.45},
+  cobra:{r:32,lv:8,sp:40,n:7,name:'코브라',land:1,bi:1,art:'snake',a:['#c9a13a','#4a3512'],foot:.3},
+  jackal:{r:34,lv:10,sp:65,n:7,name:'자칼',land:1,bi:1,an:{c:'#d9a05c',k:'#5e4630',belly:'#fff0d9',l:1,b:.42,g:.6,n:[1.1,-.5],hs:.36,ear:'huge',tail:'bush',sn:.45}},
+  dtort:{r:46,lv:12,sp:15,n:6,name:'사막거북',land:1,bi:1,art:'tort',foot:.6},
+  // 추가 늪지
+  cham:{r:24,lv:4,sp:18,n:9,name:'카멜레온',land:1,bi:2,art:'lizard',a:['#58c26a','#ff9a3c'],foot:.45},
+  platy:{r:30,lv:7,sp:35,n:9,name:'오리너구리',land:1,bi:2,an:{c:'#8a6242',k:'#5a3d26',belly:'#e8cfa8',l:1.1,b:.45,g:.2,n:[1.1,-.05],hs:.38,tail:'flat',sn:.55,snc:'#55606e'}},
+  ant:{r:46,lv:11,sp:35,n:7,name:'개미핥기',land:1,bi:2,an:{c:'#8f8478',k:'#4a4038',l:1.05,b:.5,g:.42,n:[1.1,-.2],hs:.32,ear:'round',tail:'bush',long:1}},
+  jagu:{r:52,lv:13,sp:70,n:6,name:'재규어',land:1,bi:2,an:{c:'#e0983a',k:'#7d4d18',belly:'#ffeccb',l:1.05,b:.5,g:.45,n:[1.05,-.4],hs:.44,ear:'round',tail:'line',spot:'#33210e',sn:.34}},
+  komo:{r:66,lv:17,sp:35,n:5,name:'코모도왕도마뱀',land:1,bi:2,art:'lizard',a:['#7d7a5c','#4f4c36'],foot:.45},
+  // 추가 공룡
+  proto:{r:36,lv:5,sp:35,n:9,name:'프로토케라톱스',land:1,bi:3,an:{c:'#d9b06a',k:'#9a7434',belly:'#fff0cc',l:1,b:.58,g:.35,n:[1.05,-.2],hs:.42,tail:'thick',frill:'#c9713a',sn:.4}},
+  dilo:{r:56,lv:9,sp:65,n:6,name:'딜로포사우루스',land:1,bi:3,art:'trex',a:['#4fae8f','#c9443c','dome'],foot:1.15},
+  iguan:{r:78,lv:13,sp:40,n:5,name:'이구아노돈',land:1,bi:3,an:{c:'#8f9fd0',k:'#5a6aa0',belly:'#e8ecfb',l:1,b:.56,g:.55,n:[1.2,-.85],hs:.33,tail:'thick',sn:.48}},
+  carno:{r:90,lv:16,sp:70,n:4,name:'카르노타우루스',land:1,bi:3,art:'trex',a:['#8f4a6a','#55253c'],foot:1.15},
+  allo:{r:98,lv:18,sp:60,n:4,name:'알로사우루스',land:1,bi:3,art:'trex',a:['#d98a35','#8f5417'],foot:1.15},
+  styra:{r:92,lv:19,sp:35,n:4,name:'스티라코사우루스',land:1,bi:3,an:{c:'#c9705a',k:'#8a4031',belly:'#ffe0cf',l:1.05,b:.62,g:.4,n:[1.1,-.25],hs:.44,tail:'thick',horn:'nose',frill:'#ffc24a',sn:.45}},
+  quetz:{r:80,lv:19,sp:70,n:4,name:'케찰코아틀루스',up:1,sky:1,bi:3,bd:{c:'#f0e2c4',w:'#c25a3a',b:'#fff6e2',bc:'#d9903a',bl:1.5,crest:1,n:[1.25,-.6]}},
+  diplo:{r:124,lv:22,sp:30,n:3,name:'디플로도쿠스',land:1,bi:3,an:{c:'#a58fc4',k:'#71598f',belly:'#eee5f8',l:1.1,b:.5,g:.55,n:[1.75,-1.2],hs:.2,tail:'thick',sn:.36,nw:.32}},
+  // 추가 툰드라
+  ermine:{r:16,lv:3,sp:65,n:11,name:'북방족제비',land:1,bi:4,an:{c:'#ffffff',k:'#9fb4c4',l:1.2,b:.4,g:.28,n:[1.2,-.45],hs:.4,ear:'round',tail:'tuft',sn:.28}},
+  emper:{r:40,lv:9,sp:20,n:9,name:'황제펭귄',land:1,bi:4,art:'pengu',foot:1.05},
+  sleop:{r:52,lv:11,sp:75,n:7,name:'눈표범',land:1,bi:4,an:{c:'#e6ecf2',k:'#98a8b6',belly:'#ffffff',l:1.05,b:.48,g:.48,n:[1.05,-.45],hs:.42,ear:'round',tail:'bush',spot:'#66747f',sn:.32}},
+  wtigr:{r:62,lv:14,sp:65,n:6,name:'백호',land:1,bi:4,an:{c:'#ffffff',k:'#3a4048',belly:'#eef3f7',l:1.05,b:.5,g:.52,n:[1.05,-.45],hs:.44,ear:'round',tail:'line',stripe:'#2f353c',sn:.32,snc:'#ffffff'}},
+  moose:{r:76,lv:16,sp:45,n:5,name:'말코손바닥사슴',land:1,bi:4,an:{c:'#6e4a32',k:'#3f2818',l:1,b:.56,g:.75,n:[1.15,-.7],hs:.38,ear:'tri',tail:'puff',horn:'antler',sn:.55}},
+  // 고르기 전용 친구 (먹이로는 안 나옴)
+  kitty:{r:30,lv:99,sp:0,n:0,name:'고양이',land:1,an:{c:'#ffb45e',k:'#d9822b',belly:'#fff3e0',l:.95,b:.5,g:.42,n:[1,-.5],hs:.46,ear:'tri',tail:'line',stripe:'#d9822b',sn:.28,snc:'#fff3e0'}},
+  puppy:{r:32,lv:99,sp:0,n:0,name:'강아지',land:1,an:{c:'#f3d9ac',k:'#a8703a',belly:'#ffffff',l:.95,b:.5,g:.42,n:[1,-.55],hs:.46,ear:'round',tail:'line',sn:.4,snc:'#ffffff'}},
+  gold:{r:15,lv:1,sp:60,n:8,pts:300,xp:5},
+  gull:{r:15,sky:1,lv:1,sp:60,n:10,pts:150,xp:3}
+};
+// ===== 동물 대량 추가 =====
+// 체형 틀: 색과 몇 가지 특징만 바꿔 여러 동물을 만듦
+const PRE={
+  cat:{l:1.05,b:.48,g:.48,n:[1.05,-.45],hs:.42,ear:'round',tail:'line',sn:.32},
+  dog:{l:1,b:.46,g:.58,n:[1.1,-.5],hs:.39,ear:'tri',tail:'bush',sn:.48},
+  bear:{l:1,b:.68,g:.45,n:[1.05,-.4],hs:.45,ear:'round',tail:'puff',sn:.36},
+  hoof:{l:1,b:.48,g:.8,n:[1.15,-.9],hs:.33,ear:'tri',tail:'tuft',sn:.45},
+  ox:{l:1.05,b:.62,g:.48,n:[1.1,-.35],hs:.42,ear:'tri',tail:'tuft',sn:.46},
+  rod:{l:.9,b:.6,g:.24,n:[.92,-.2],hs:.44,ear:'round',tail:'puff',sn:.28},
+  weas:{l:1.2,b:.4,g:.28,n:[1.2,-.4],hs:.38,ear:'round',tail:'bush',sn:.32},
+  ape:{l:.85,b:.58,g:.52,n:[.9,-.72],hs:.47,ear:'round',sn:.4},
+  sauro:{l:1.05,b:.54,g:.58,n:[1.5,-1.7],hs:.21,tail:'thick',sn:.38,nw:.34},
+  duck4:{l:1,b:.56,g:.58,n:[1.2,-.9],hs:.33,tail:'thick',sn:.5},
+  horn4:{l:1.05,b:.62,g:.4,n:[1.1,-.25],hs:.44,tail:'thick',sn:.45},
+  tank:{l:1.1,b:.55,g:.3,n:[1.15,-.05],hs:.36,tail:'club',armor:1,sn:.42}
+};
+const put=(k,q)=>{if(T[k])throw Error('중복 '+k);q.lv=q.lv||clamp(Math.round((q.r-10)/4.6),1,30);q.n=q.n||(q.r<20?12:q.r<40?8:q.r<70?6:4);q.sp=q.sp||45;T[k]=q};
+const land=(bi,rows)=>{for(const[k,name,r,pre,c,k2,x={},sp]of rows)put(k,{r,name,sp,land:1,bi,an:{...PRE[pre],c,k:k2,...x}})};
+const arts=(base,rows)=>{for(const[k,name,r,art,a,x={}]of rows)put(k,{r,name,art,a,...base,...x})};
+const birds=(base,rows)=>{for(const[k,name,r,c,w,b,bc,bl,x={},o={}]of rows)put(k,{r,name,up:1,sp:65,bd:{c,w,b,bc,bl,...x},...base,...o})};
+const hks=(base,rows)=>{for(const[k,name,r,x={}]of rows)put(k,{r,name,hk:k,sp:55,...base,...x})};
+
+land(0,[
+  ['bbear','흑곰',60,'bear','#2b2d33','#17181c',{snc:'#b98d62'}],
+  ['gwolf','회색늑대',42,'dog','#8b95a1','#58626d',{belly:'#e6ebef'},65],
+  ['puma','퓨마',50,'cat','#d3a06a','#93643a',{belly:'#fff0dc'},75],
+  ['bpan','흑표범',49,'cat','#2f323a','#1a1c22',{},75],
+  ['lynx','스라소니',36,'cat','#cfa777','#7f5f3c',{belly:'#fff3e2',ear:'tri',tail:'puff',spot:'#7f5f3c'},65],
+  ['serv','서벌',34,'cat','#efbf66','#a0752c',{belly:'#fff6df',ear:'huge',g:.65,spot:'#3d2c14'},75],
+  ['cara','카라칼',36,'cat','#c98350','#5f3417',{belly:'#ffe9d2',ear:'huge',g:.6},75],
+  ['wcat','살쾡이',28,'cat','#a89272','#5c4b36',{stripe:'#5c4b36',ear:'tri',tail:'bush'},60],
+  ['lyca','아프리카들개',38,'dog','#b98a4c','#3a2d22',{patch:'#3a2d22',ear:'huge'},75],
+  ['badg','오소리',26,'weas','#8e8f92','#3b3d42',{belly:'#3b3d42',b:.5,mask:1}],
+  ['weasl','족제비',18,'weas','#b8733a','#7a4519',{belly:'#fff3e0'},65],
+  ['hamst','햄스터',13,'rod','#eec084','#c18a48',{belly:'#ffffff'}],
+  ['guine','기니피그',16,'rod','#f2e8da','#a5673a',{patch:'#a5673a',tail:'none'}],
+  ['chinc','친칠라',16,'rod','#a9b0ba','#7b838e',{belly:'#f3f5f7',ear:'huge',tail:'bush'}],
+  ['mole','두더지',15,'rod','#4b4650','#322e36',{ear:'none',snc:'#ffb0bd',tail:'line'},25],
+  ['wombt','웜뱃',28,'bear','#96785f','#67503d',{g:.28,tail:'none'},25],
+  ['tasm','태즈메이니아데빌',24,'dog','#2f2c30','#1c1a1d',{belly:'#ffffff',ear:'round',g:.35,tail:'line'},55],
+  ['alpa','알파카',42,'hoof','#fff4e2','#c9b393',{wool:1,n:[1.05,-1.35],face:'#fff4e2',tail:'puff'}],
+  ['llama','라마',46,'hoof','#e3c7a0','#a07c50',{n:[1.1,-1.5],belly:'#fff6e6',ear:'long',tail:'puff'}],
+  ['gazel','가젤',32,'hoof','#dda362','#8a5a2a',{belly:'#ffffff',horn:'long',tail:'puff'},90],
+  ['impal','임팔라',38,'hoof','#c47e42','#7c4720',{belly:'#fff3e2',horn:'long'},90],
+  ['gnu','누',56,'ox','#7c7f8a','#43454d',{horn:'buff',g:.6,mn:'#2c2d33',b:.55},65],
+  ['okapi','오카피',54,'hoof','#6b3f2c','#3b2117',{stripe:'#f3e8da',ear:'huge',face:'#a08072'}],
+  ['pony','조랑말',38,'hoof','#e8d3b0','#b99b6c',{g:.55,mn:'#ffffff',tail:'bush'},60],
+  ['gorani','고라니',32,'hoof','#c69155','#835a2c',{belly:'#fff2dc',tail:'puff',tusk:.5},75],
+  ['ibex','산양',42,'ox','#a3978a','#655a4e',{horn:'long',g:.55}],
+  ['boar','멧돼지',42,'ox','#6d5a4d','#41342c',{tusk:.6,pig:1,horn:0,g:.38}],
+  ['orang','오랑우탄',46,'ape','#c9652b','#8f3f14',{snc:'#8a6a58',shag:1}],
+  ['chimp','침팬지',38,'ape','#38343a','#221f24',{snc:'#e0b898'},55],
+  ['babo','개코원숭이',36,'ape','#a39270','#6c5d42',{snc:'#e8707f',tail:'tuft'},55],
+  ['lemur','여우원숭이',24,'ape','#b4b8bf','#4c4f57',{snc:'#ffffff',mask:1,tail:'bush'},60],
+  ['sloth','나무늘보',30,'ape','#b7a183','#7d6a50',{belly:'#e8dcc6',mask:1,g:.35},8],
+  ['redp','레서판다',26,'weas','#cf5a24','#3b1d12',{belly:'#3b1d12',b:.52,snc:'#ffffff',ear:'tri'}],
+  ['aard','땅돼지',36,'ox','#b59b8b','#7c6558',{ear:'long',long:1,sn:0,g:.4,tail:'thick'}],
+  ['ermi2','사향고양이',28,'weas','#9d9284','#4a4138',{spot:'#4a4138',tail:'line'}],
+  ['pangol','천산갑',28,'rod','#a0774a','#6b4a28',{shell:1,armor:1,ear:'none',tail:'thick',l:1.05}],
+  ['porcu','호저',30,'rod','#5b4c42','#2f2620',{armor:1,l:1.05,tail:'none'}],
+  ['yak','야크',66,'ox','#4f3a2d','#2b1e16',{shag:1,horn:'buff'}],
+  ['bongo','봉고',52,'hoof','#b9552a','#6e2b10',{stripe:'#ffe9d0',horn:'long'},60]
+]);
+arts({land:1,bi:0,sp:60,foot:1.12},[
+  ['kanga','캥거루',44,'kanga',['#c08a5a','#8a5c36']],
+  ['walla','왈라비',28,'kanga',['#a39a90','#6e665e']],
+  ['jumpy','날쥐',14,'kanga',['#e6c08a','#b08748']]
+]);
+birds({land:1,bi:0,sp:38},[
+  ['turky','칠면조',30,'#6b4630','#3f2718','#8f6243','#ffb02e',.4,{hd:'#e8505a',n:[.75,-.85],walk:.6,comb:1,tl:2.2}],
+  ['peaco','공작',30,'#1f6fd0','#1fa37a','#2f8fe8','#4a4a4a',.35,{n:[.8,-1.1],walk:.7,tl:3.4}],
+  ['pheas','꿩',22,'#a8552a','#7a3a18','#d98a4a','#e8d9a0',.35,{hd:'#1f7a5a',n:[.75,-.6],walk:.5,tl:2.6}],
+  ['quail','메추라기',14,'#a08560','#6f5a3c','#e8d9bc','#5a4a3a',.25,{walk:.45,tl:.4}],
+  ['emu','에뮤',38,'#6a5444','#4a392d','#7d6554','#3a3a3a',.35,{hd:'#4f7fa8',nc:'#4f7fa8',n:[.9,-1.5],walk:1.1,hs:.24}],
+  ['chicky','병아리',11,'#ffe05a','#f2c02e','#fff2a8','#ff9d2e',.3,{walk:.45,n:[.55,-.5],hs:.45,tl:.3}],
+  ['casso','화식조',38,'#23262e','#14161b','#2f333d','#5a5a4a',.4,{hd:'#2f7fd6',nc:'#2f7fd6',n:[.9,-1.3],walk:1,comb:1,hs:.26}]
+]);
+land(1,[
+  ['drome','단봉낙타',66,'hoof','#e2b878','#a97c40',{hump:2,n:[1.3,-1],ear:'round'}],
+  ['scat','모래고양이',22,'cat','#ecd09a','#b58f55',{ear:'huge',stripe:'#b58f55'},60],
+  ['coyo','코요테',34,'dog','#b59a78','#6e573c',{belly:'#fff0dc'},70],
+  ['mong','몽구스',20,'weas','#a48a66','#69533a',{},70],
+  ['caver','사막토끼',20,'rod','#d9b98a','#a17f50',{ear:'long',g:.35},75],
+  ['addax','아닥스',46,'hoof','#fbf3e6','#8d7a62',{horn:'long',mask:1},60],
+  ['wass','야생당나귀',42,'hoof','#c9a884','#7f6243',{ear:'long',belly:'#fff3e4'},65],
+  ['gopher','땅다람쥐',14,'rod','#c79a5e','#8a6431',{tail:'bush',belly:'#ffedcf'}]
+]);
+arts({land:1,bi:1,sp:35,foot:.45},[
+  ['gecko','도마뱀붙이',15,'lizard',['#ffd98a','#a86a2a']],
+  ['hornl','뿔도마뱀',18,'lizard',['#b5845a','#6d4526']],
+  ['monit','사막왕도마뱀',44,'lizard',['#c4a870','#7d6638']],
+  ['taran','타란툴라',22,'spider',['#5a3f33','#d9763a'],{foot:.62}],
+  ['scara','쇠똥구리',14,'beetle',['#2b3344','#161b26'],{foot:.6}],
+  ['camsp','낙타거미',18,'spider',['#d9a860','#8a5f2a'],{foot:.62,sp:70}],
+  ['viper','뿔살무사',24,'snake',['#e2c48a','#8f6a35'],{foot:.3}]
+]);
+birds({land:1,bi:1,sp:70},[['roadr','로드러너',22,'#8a7256','#5a4732','#f0e4cf','#4a4a4a',.5,{n:[.85,-.7],walk:.75,tl:2.4,ear:0}]]);
+birds({sky:1,bi:1},[
+  ['vultu','대머리독수리',40,'#4a3b30','#2f241c','#6b5645','#e8c9a0',.4,{hd:'#f0b8a8',hook:1,n:[1.05,-.4]}],
+  ['condo','콘도르',50,'#23252b','#14161a','#ffffff','#f3e3c0',.4,{hd:'#e88a80',hook:1}]
+]);
+arts({land:1,bi:2,sp:40,foot:.6},[
+  ['toad','두꺼비',18,'frog',['#9a7b4f','#6a5230','#e8d7b0']],
+  ['darts','독화살개구리',11,'frog',['#2f7bff','#17348f','#7fb4ff']],
+  ['tfrog','청개구리',11,'frog',['#8fe04a','#4f9a22','#fbffe0']],
+  ['bfrog','황소개구리',26,'frog',['#6f8a3a','#475a20','#f0eec0']],
+  ['redef','빨간눈청개구리',13,'frog',['#3fc46a','#ff7a2e','#eaf7ff']],
+  ['snapt','늑대거북',40,'tort',['#6b6a4a','#4a4030','#6b5f44'],{sp:16}],
+  ['redea','붉은귀거북',22,'tort',['#6a9a4a','#2f4a2a','#c9b23a'],{sp:18}],
+  ['kcobr','킹코브라',46,'snake',['#6a6a3a','#2f2f18'],{foot:.3}],
+  ['pytho','비단뱀',66,'snake',['#e0b04a','#6b4419'],{foot:.3}],
+  ['axol','아홀로틀',19,'lizard',['#ffb6c8','#ff6f96'],{foot:.45}],
+  ['basil','바실리스크',24,'lizard',['#3fae6a','#1f6a3a'],{foot:.45,sp:80}],
+  ['wmon','물왕도마뱀',52,'lizard',['#5a5f4a','#d9c45a'],{foot:.45}],
+  ['slug','민달팽이',14,'slug',['#c9a24a','#8f6c22'],{sp:8,foot:.5}],
+  ['centi','지네',24,'centi',['#c9482f','#ffb02e'],{foot:.42,sp:50}]
+]);
+land(2,[
+  ['nutri','뉴트리아',26,'rod','#8f6a42','#5c4124',{teeth:1,tail:'line',l:1}],
+  ['muskr','사향쥐',18,'rod','#7a5230','#4a2f18',{tail:'line'}],
+  ['phipp','피그미하마',46,'ox','#6d5f6d','#463b47',{belly:'#c9a6b0',g:.3,ear:'round',tail:'line',b:.66,sn:.55}],
+  ['water','워터벅',50,'hoof','#8f7763','#5a4737',{horn:'long',belly:'#e8ddd0'},55],
+  ['fishc','고기잡이삵',34,'cat','#9a917c','#55503f',{spot:'#46402f',tail:'puff'},60],
+  ['mandr','맨드릴',42,'ape','#7a6c4a','#4b4029',{snc:'#3f8fe0',face:'#e8505a',tail:'puff'}]
+]);
+hks({land:1,bi:2,foot:.36,sp:40},[['alli','앨리게이터',74],['gavi','가비알',82]]);
+birds({land:1,bi:2,sp:35},[
+  ['ibis','따오기',26,'#ffffff','#e6e9ec','#ffffff','#2c2c2c',1,{hd:'#e8505a',n:[.9,-1],walk:.9,hook:1,hs:.26}],
+  ['stork','황새',34,'#ffffff','#23262e','#ffffff','#e8503a',1,{n:[.95,-1.2],walk:1.1,hs:.28}],
+  ['shoeb','넓적부리황새',40,'#8797a8','#5f6f80','#b4c0cc','#e0c48a',.8,{fat:1,n:[.9,-1],walk:.9,hs:.42}],
+  ['egret','백로',28,'#ffffff','#eef2f5','#ffffff','#ffc21a',.9,{n:[.95,-1.4],walk:1.1,hs:.24}],
+  ['spoon','저어새',30,'#ffffff','#ffe3ea','#ffffff','#3a3a3a',1.1,{n:[.95,-1.1],walk:.95,hs:.28}]
+]);
+// 공룡 땅
+arts({land:1,bi:3,sp:65,foot:1.15},[
+  ['velo','벨로키랍토르',30,'trex',['#c98a4a','#7a4a1f']],['deino','데이노니쿠스',38,'trex',['#6a9a5a','#3a5f30']],
+  ['utah','유타랍토르',58,'trex',['#a8633a','#5f3115']],['coelo','코엘로피시스',34,'trex',['#7fb8a0','#467a66']],
+  ['trood','트로오돈',26,'trex',['#8f7fc4','#55478a']],['ovira','오비랍토르',34,'trex',['#e8745a','#2f7fa8','dome']],
+  ['galli','갈리미무스',52,'trex',['#e0c07a','#9a7a38'],{sp:110}],['theri','테리지노사우루스',96,'trex',['#7a9a6a','#46603a']],
+  ['cerat','케라토사우루스',72,'trex',['#c4703a','#7a3a15','dome']],['bary','바리오닉스',86,'trex',['#5a8f9a','#2f5a63']],
+  ['sucho','수코미무스',98,'trex',['#8f9a5a','#565f2e','sail']],['megal','메갈로사우루스',84,'trex',['#7a6a4a','#463a24']],
+  ['tarbo','타르보사우루스',108,'trex',['#8f7a5a','#554530']],['giga','기가노토사우루스',118,'trex',['#a84a4a','#5f1f1f']],
+  ['carch','카르카로돈토사우루스',114,'trex',['#4f6a9a','#273a5f']],['gorgo','고르고사우루스',92,'trex',['#9a5a7a','#5a2f46']],
+  ['cryo','크리올로포사우루스',74,'trex',['#4f9a8a','#e8503a','dome']],['stygi','스티기몰로크',40,'trex',['#b8a04a','#6f5c1f','dome']]
+]);
+land(3,[
+  ['apato','아파토사우루스',128,'sauro','#7f94b0','#50637d',{belly:'#e6edf5'},30],
+  ['argen','아르젠티노사우루스',146,'sauro','#9a8a6a','#655838',{belly:'#f0e6cf'},25],
+  ['mamen','마멘키사우루스',130,'sauro','#6fae7a','#3f7349',{n:[1.7,-2],belly:'#e4f5e2'},28],
+  ['plate','플라테오사우루스',72,'sauro','#c49a6a','#87623a',{n:[1.2,-1.2],hs:.26}],
+  ['camar','카마라사우루스',112,'sauro','#b0785a','#754730',{n:[1.3,-1.4],hs:.26},30],
+  ['amarg','아마르가사우루스',88,'sauro','#6a8fc4','#3a5a8f',{plates:'#ff7a5a',n:[1.35,-1.1]}],
+  ['kentr','켄트로사우루스',64,'horn4','#c4a05a','#856a2e',{plates:'#8f4a2a',hs:.28,n:[1.2,.05]}],
+  ['wuerh','우에로사우루스',74,'horn4','#8a9a5a','#58662e',{plates:'#e8c24a',hs:.28,n:[1.2,.05]}],
+  ['pachr','파키리노사우루스',88,'horn4','#8f7a9a','#5a4865',{frill:'#e8a04a'}],
+  ['toros','토로사우루스',106,'horn4','#a86a4a','#6a3a22',{horn:'tri',frill:'#5a9ac4'}],
+  ['centr','센트로사우루스',80,'horn4','#6a9a8f','#3c645b',{horn:'nose',frill:'#e8745a'}],
+  ['psitt','프시타코사우루스',26,'duck4','#c4b06a','#85733a',{n:[1,-.6],hs:.4}],
+  ['edmon','에드몬토사우루스',94,'duck4','#8fa05a','#5a692e',{belly:'#eef2d4'}],
+  ['maias','마이아사우라',84,'duck4','#c98f7a','#8a5642',{belly:'#fff0e8'}],
+  ['coryt','코리토사우루스',88,'duck4','#6ab08f','#e86a4a',{mask:0,crest:1,k:'#e86a4a'}],
+  ['lambe','람베오사우루스',90,'duck4','#d9a85a','#4a7fb0',{crest:1}],
+  ['euopl','에우오플로케팔루스',66,'tank','#a88a7a','#6a5044'],
+  ['sauro','사우로펠타',58,'tank','#7a8f6a','#4a5c3c',{tail:'thick'}],
+  ['nodo','노도사우루스',56,'tank','#c4a87a','#86693c',{tail:'thick'}],
+  ['dimet','디메트로돈',50,'tank','#c4805a','#7f4527',{armor:0,plates:'#ff9a3a',tail:'thick',hs:.42,b:.42}],
+  ['tenon','테논토사우루스',68,'duck4','#a0b46a','#667838']
+]);
+birds({sky:1,bi:3},[
+  ['archa','시조새',22,'#4a6a9a','#2f9a7a','#e8d9a0','#5a4a3a',.4,{tl:2.6}],
+  ['dimor','디모르포돈',28,'#c4704a','#8a3f22','#ffe0c4','#ffb02e',.7,{fat:1,tl:2}],
+  ['rhamp','람포링쿠스',24,'#8f7a5a','#5f4c30','#efe0c4','#e0c08a',.8,{tl:3}],
+  ['tapej','타페야라',40,'#e8b04a','#c4562a','#fff0cf','#4a4a4a',.6,{crest:1}],
+  ['ptero','프테로닥틸루스',30,'#a8a06a','#6f6838','#f3efd4','#d9b06a',.9,{}]
+]);
+hks({sp:55},[['tylo','틸로사우루스',128,{n:5}],['ichth','이크티오사우루스',70],['lioph','리오플레우로돈',118],['krono','크로노사우루스',112]]);
+arts({sp:45},[['elasm','엘라스모사우루스',110,'plesi',['#7a8fc4','#4a5c8f']]]);
+// 툰드라
+land(4,[
+  ['lemmi','레밍',12,'rod','#c49a6a','#7d5a34',{belly:'#fff0dc'}],
+  ['wolve','울버린',34,'weas','#5a4030','#33231a',{b:.52,belly:'#c9a070'}],
+  ['agsq','북극땅다람쥐',15,'rod','#b89a70','#7c623e',{tail:'bush'}],
+  ['wrhin','털코뿔소',92,'ox','#9a7350','#5f4229',{shag:1,horn:'nose',b:.66}],
+  ['smilo','스밀로돈',64,'cat','#d9a860','#97682c',{belly:'#fff0d4',tail:'puff',saber:1,b:.54}],
+  ['saiga','사이가산양',38,'hoof','#e0c49a','#a3835a',{horn:'long',sn:.6}],
+  ['dalls','돌산양',46,'ox','#ffffff','#b8c4cc',{horn:'buff',g:.55}],
+  ['mgoat','흰바위산양',48,'ox','#fdfbf4','#c4beb0',{shag:1,horn:'short',g:.5}],
+  ['cbear','동굴곰',82,'bear','#8a6545','#5a3f28',{}],
+  ['megar','큰뿔사슴',84,'hoof','#8f6844','#5a3d24',{horn:'antler',belly:'#e8d8c4'}]
+]);
+arts({land:1,bi:4,sp:22,foot:1.05},[
+  ['chins','턱끈펭귄',26,'pengu',['#2f3a48','#1f2833','#23303c']],['gento','젠투펭귄',28,'pengu',['#2a3340','#1d2530','#1b232c']],
+  ['rockh','바위뛰기펭귄',22,'pengu',['#34404f','#222c38','#28333f'],{sp:40}],
+  ['esealt','코끼리물범',88,'walrus',['#8f8478','#665c52',1],{foot:.62}]
+]);
+birds({sky:1,bi:4},[
+  ['puffi','퍼핀',20,'#23262e','#16181d','#ffffff','#ff7a2e',.4,{fat:1,hd:'#ffffff',tl:.5}],
+  ['arctt','북극제비갈매기',20,'#f3f7fa','#c9d6e0','#ffffff','#e8382f',.5,{tl:2.2}],
+  ['ptarm','뇌조',20,'#ffffff','#e3ebf1','#ffffff','#3a4650',.2,{tl:.6}],
+  ['snowg','흰기러기',28,'#ffffff','#3a424d','#ffffff','#ff9d8a',.4,{n:[1.1,-.5]}]
+]);
+// 바다: 물고기
+arts({sp:55},[
+  ['sardi','정어리',12,'fishy',['#7fa8c4','#4a7391','#f5fafc',.36],{n:30}],['herri','청어',15,'fishy',['#6a94b8','#3c6283','#eef6fa',.4],{n:20}],
+  ['saury','꽁치',17,'fishy',['#4f7fa8','#28506f','#f2f8fb',.22],{n:16}],['croak','조기',18,'fishy',['#e8c86a','#b08f35','#fffbe6',.42]],
+  ['cod','대구',30,'fishy',['#a8997a','#6f6245','#f3ecd9',.46]],['pollo','명태',26,'fishy',['#8f9a8a','#5c6658','#eef1ea',.36]],
+  ['seaba','농어',28,'fishy',['#9fb0ba','#5f717c','#f5f9fb',.42]],['rockf','우럭',22,'fishy',['#6a6560','#403c38','#c4bdb4',.56]],
+  ['yello','방어',34,'fishy',['#4a86b0','#ffc93a','#f0f7fb',.4],{sp:80}],['trout','송어',26,'fishy',['#c4a86a','#7a6230','#fff3dc',.4,'#7a6230']],
+  ['goldf','금붕어',14,'fishy',['#ff8a2e','#e85a12','#ffd9a8',.62]],['guppy','구피',9,'fishy',['#5fd0e8','#ff6fae','#e8fbff',.42]],
+  ['betta','베타',13,'fishy',['#4a4fd0','#c42f8f','#8f8ff0',.5]],['angel','엔젤피시',18,'fishy',['#f3efe0','#3a3a42','#ffffff',.95,'#3a3a42']],
+  ['discu','디스커스',20,'fishy',['#ff9a3a','#2f9ac4','#ffe0b8',.95,'#2f9ac4']],['neont','네온테트라',8,'fishy',['#2fc4ff','#ff3a4a','#ffd0d4',.4],{n:26}],
+  ['snake2','가물치',36,'fishy',['#6a6a4a','#3c3c26','#d9d4b4',.32,'#3c3c26']],['cruci','붕어',18,'fishy',['#a8a06a','#6f6838','#f3efd4',.56]],
+  ['parro','파랑비늘돔',28,'fishy',['#2fb8b0','#ff7fa8','#a8f0e8',.6]],['filef','쥐치',22,'fishy',['#b8a88a','#7d6f52','#ece4d0',.7]],
+  ['group','그루퍼',52,'fishy',['#8a6a4a','#553d26','#d9c4a4',.6]],['mahi','만새기',44,'fishy',['#4ac48a','#2f7fd6','#fff07a',.42],{sp:85}],
+  ['napol','나폴레옹피시',56,'fishy',['#3f9ac4','#256a8f','#a8dcec',.66]],['blueg','블루길',16,'fishy',['#5a7f9a','#33506a','#ffd08a',.66]],
+  ['bass','배스',30,'fishy',['#6f8a4a','#455a28','#f0f3d9',.46,'#455a28']],['wrass','용치놀래기',18,'fishy',['#3fc49a','#e8607a','#d9fff0',.36]],
+  ['sweet','은어',16,'fishy',['#b8c48a','#7a8650','#fbfdf0',.32]],['monkf','복섬',12,'fishy',['#c4b05a','#8a7830','#ffffff',.6]],
+  ['flat','가자미',26,'fishy',['#a88a5a','#6f5730','#d9c49a',.5,0,'flat'],{sp:25}],['halib','광어',38,'fishy',['#7d7a5a','#4f4c34','#c4be9a',.5,0,'flat'],{sp:25}],
+  ['lionf','쏠배감펭',26,'fishy',['#fff0e4','#b83a2a','#ffffff',.5,'#b83a2a','fan'],{sp:25}],['flyin','날치',20,'fishy',['#3f86c4','#8fd0f0','#f0f8fc',.32,0,'wing'],{sp:100}],
+  ['coela','실러캔스',58,'fishy',['#4a5f9a','#2a3a66','#8f9fd0',.5],{lv:10}],['arapa','피라루쿠',68,'fishy',['#7a7f6a','#c43a2a','#c9cdb8',.32]]
+]);
+// 바다: 그 밖의 생물
+arts({sp:40},[
+  ['cuttl','갑오징어',30,'squid',['#d9a878','#a8713f','#ffe4c4']],['fsqui','반딧불오징어',14,'squid',['#7a8fff','#4a55d0','#d0d8ff']],
+  ['vamps','흡혈오징어',28,'squid',['#a83a4a','#6a1a28','#e87a88']],
+  ['smoct','낙지',22,'octo',['#c4a08a','#96705a','#ecd6c8'],{up:1}],['webf','주꾸미',16,'octo',['#a87a5a','#7a5238','#dcb89a'],{up:1}],
+  ['blrin','파란고리문어',14,'octo',['#ffd86a','#2f7bff','#fff0b0'],{up:1}],['dumbo','덤보문어',24,'octo',['#ffa8b8','#f07a92','#ffd9e0'],{up:1}],
+  ['mjelly','보름달물해파리',24,'jelly2',['#bfe6ff','#8fc4ee'],{sp:14}],['lmane','사자갈기해파리',54,'jelly2',['#ff9a4a','#d9622a'],{sp:14}],
+  ['krill','크릴새우',9,'shrimp',['#ffb0a0','#ff7a6a'],{n:30}],['mants','갯가재',22,'shrimp',['#4ac48a','#e8503a']],
+  ['mrlin','청새치',74,'sword',['#2f5fb0','#17305f','#dfeaf5'],{sp:100}],['sailf','돛새치',72,'sword',['#4a6ab8','#1c2f66','#e8eef8',1],{sp:115}],
+  ['stray','노랑가오리',44,'ray',['#c4a04a','#7f6424','#f0dc9a']],['eleray','전기가오리',36,'ray',['#a87a5a','#6a4630','#ffd83a']],['eagler','매가오리',54,'ray',['#3a4a66','#212c40','#ffffff']],
+  ['leath','장수거북',72,'turtle',['#4a5a6a','#7a8a9a','#5f7080']],['hawks','매부리바다거북',44,'turtle',['#b5702a','#e8b04a','#c4b45a']],
+  ['ammon','암모나이트',28,'nauti',['#e0c08a','#8f5f3a','#c47a5a'],{up:1,sp:22}],
+  ['ssnak','바다뱀',34,'snake',['#f0f0e4','#2f3a4a']],['nudib','갯민숭달팽이',13,'slug',['#4a7fff','#ffd23f'],{up:1,sp:10}]
+]);
+arts({up:1,floor:1,sp:20},[
+  ['urchi','성게',18,'urchin',['#3a2a4a','#5f4a78'],{sp:3}],['hermi','소라게',18,'hermit',['#e8785a','#d9b88a']],['trilo','삼엽충',20,'trilo',['#8f7a5a','#5a4830']],
+  ['bcrab','꽃발게',14,'crab',['#5a8fd0','#9ac0f0','#2f5a96']],['scrab','대게',34,'crab',['#e8a06a','#ffd0a8','#b0683a']],['cococ','코코넛크랩',32,'crab',['#5a4a8f','#8a7ac4','#352a60']],
+  ['crayf','가재',18,'lobster',['#7a5a3a','#4f3820','#a07a50']],['horsc','투구게',26,'trilo',['#8a8a5a','#55552e']],['seacu','해삼',18,'slug',['#7a4a3a','#4a281c'],{sp:4}]
+]);
+put('sotte',{r:32,name:'해달',sp:35,an:{...PRE.weas,c:'#8a6242',k:'#5a3c26',belly:'#e8d8c4',snc:'#f3e6d6',tail:'thick'}});
+hks({},[
+  ['bluew','대왕고래',150],['minke','밍크고래',112],['grayw','귀신고래',126],['bowhe','북극고래',134],['pilot','들쇠고래',90],['falsk','범고래붙이',88],
+  ['porpo','상괭이',48],['pinkd','분홍돌고래',58],['dusky','까치돌고래',60],['manat','매너티',74],
+  ['moray','곰치',52],['eleel','전기뱀장어',50],['conge','붕장어',44],
+  ['lemon','레몬상어',78],['blues','청새리상어',82],['bulls','황소상어',86],['thres','환도상어',90],['gobli','마귀상어',88],['baski','돌묵상어',126],['leops','표범상어',50],
+  ['sturg','철갑상어',68],['helic','헬리코프리온',98],['lseal','표범물범',78],['harps','하프물범',44]
+]);
+// 하늘
+birds({sky:1},[
+  ['magpi','까치',19,'#1f232b','#2f5f9a','#ffffff','#15171d',.4,{tl:2.4}],['titbi','박새',11,'#5f7f6a','#3a4f5a','#ffffff','#23262e',.2,{hd:'#23262e'}],
+  ['canar','카나리아',11,'#ffe04a','#f2bf1f','#fff6b0','#e8a07a',.2],['budgi','잉꼬',13,'#6fd04a','#3f8f2a','#a8f07a','#c4a06a',.18,{hook:1,hd:'#ffe86a',tl:1.8}],
+  ['cocka','왕관앵무',17,'#c9ced4','#9aa2ab','#e3e7ea','#8a8a8a',.2,{hook:1,hd:'#ffe86a',crest:1,tl:1.8}],['macaw','금강앵무',26,'#2f7bdf','#1f55a8','#ffc21a','#23262e',.4,{hook:1,tl:2.8}],
+  ['hummi','벌새',9,'#2fb87a','#1f7fa8','#e8f7ee','#23262e',1,{tl:1.2},{sp:95}],['starl','찌르레기',14,'#3a3f4a','#23262e','#6a7080','#ff9d2e',.35],
+  ['cucko','뻐꾸기',18,'#7f8fa0','#566473','#e3e8ec','#3a3a3a',.3,{tl:2}],['lark','종달새',12,'#b89a6a','#7f653c','#f3e6cc','#8a7350',.3],
+  ['oriol','꾀꼬리',14,'#ffd23f','#23262e','#ffe88a','#e8707a',.35],['kingf','물총새',14,'#1f9ac4','#176a96','#ff9a4a','#23262e',.9,{},{sp:90}],
+  ['kite','솔개',32,'#7a5636','#4f341c','#a07a54','#ffc21a',.35,{hook:1,tl:1.8}],['geagl','검독수리',42,'#6b4522','#432912','#8a5f36','#ffc21a',.4,{hook:1,hd:'#a87a3a'}],
+  ['eowl','수리부엉이',30,'#a87a4a','#6f4a26','#e8cfa0','#3a3a3a',.2,{hs:.62,big:1,ear:1}],['tawny','올빼미',22,'#9a8062','#66523a','#e6d8c0','#d9b85a',.2,{hs:.62,big:1}],
+  ['scops','소쩍새',14,'#a0805a','#6c5234','#dcc8a4','#5a5a5a',.2,{hs:.6,big:1,ear:1}],['barno','가면올빼미',22,'#e0b87a','#b88a4a','#ffffff','#f0d8c0',.2,{hs:.62,big:1,hd:'#e0b87a'}],
+  ['wgoos','기러기',28,'#8f7a62','#5f4d3a','#d9ccb8','#ff9d2e',.4,{n:[1.15,-.5]}],['friga','군함조',36,'#23252b','#15171b','#e8382f','#9aa2ab',.8,{hook:1,tl:2.4}],
+  ['boobi','푸른발부비새',28,'#a08c74','#6c5a45','#ffffff','#7a9ab0',.7],['hornb','코뿔새',30,'#23262e','#15171b','#ffffff','#ffb02e',1.2,{fat:1,crest:0}],
+  ['robin','울새',11,'#8a7050','#5f4a30','#ff7a3a','#5a4a3a',.2],['bluja','파랑어치',17,'#3f86e0','#2560b0','#eef4fb','#23262e',.35,{tl:1.8}],
+  ['cardi','홍관조',14,'#e8322a','#a81f18','#ff6a5a','#ff9d2e',.25,{ear:0,tl:1.6}],['hoopo','후투티',18,'#e8a870','#23262e','#f8dcc0','#4a4a4a',.9,{crest:1}]
+]);
+arts({sky:1,up:1,sp:55},[
+  ['bat','박쥐',18,'bat',['#4a3f55','#2f2738']],['fbat','과일박쥐',32,'bat',['#a8683a','#4a2f22']],['moth','나방',13,'bfly',['#c4a87a','#7f6640']],
+  ['monar','제왕나비',14,'bfly',['#ff8a1f','#3a2415']],['morph','모르포나비',15,'bfly',['#2f8fff','#123a8f']],['wasp','말벌',13,'bee',['#ff9d1f','#23180f']],
+  ['firef','반딧불이',10,'bee',['#d9ff5a','#3a3a2a']],['hopper','메뚜기',13,'beetle',['#7fc44a','#4a8a22','hop']],['stagb','사슴벌레',15,'beetle',['#4a2f22','#2a1810','jaw']],
+  ['rhinb','장수풍뎅이',17,'beetle',['#5f3a22','#331c0e','horn']],['cicad','매미',13,'beetle',['#4f5a3a','#2a3320','wing']],['manti','사마귀',16,'beetle',['#6fc44a','#3a8a2a','arms']]
+]);
+birds({float:1,sp:26},[
+  ['manda','원앙',18,'#e8803a','#2f5f9a','#ffffff','#e8382f',.35,{n:[.75,-.6],swim:1,hd:'#1f7a5a'}],['bswan','흑고니',30,'#23262e','#15171b','#33373f','#e8382f',.45,{n:[.95,-1.35],swim:1}],
+  ['grebe','논병아리',14,'#7a4f35','#4f3020','#e0c4a8','#3a3a3a',.35,{n:[.7,-.6],swim:1,tl:.4}],['coot','물닭',16,'#2f333b','#1c1f25','#3f444e','#ffffff',.35,{n:[.7,-.55],swim:1,tl:.4}]
+]);
+// 고르기 전용 친구 추가
+for(const[k,name,r,c,k2,x]of[['husky','시베리아허스키',34,'#7f8b99','#4a5563',{belly:'#ffffff',snc:'#ffffff'}],['shiba','시바견',30,'#e8a05a','#b8702a',{belly:'#ffffff',snc:'#ffffff'}],['jindo','진돗개',32,'#fff6e8','#d9c09a',{}],['poodl','푸들',28,'#e3c4a0','#b8946a',{wool:1,ear:'round',tail:'puff'}],['dalma','달마시안',34,'#ffffff','#23262e',{spot:'#23262e',ear:'round',tail:'line'}],['bcat','까만 고양이',29,'#2b2d35','#15161b',{hs:.46,sn:.26,tail:'line'}],['ccat','삼색 고양이',29,'#ffffff','#d9782a',{patch:'#d9782a',hs:.46,sn:.26,tail:'line'}]])
+  put(k,{r,name,lv:99,n:0,sp:0,land:1,bi:0,an:{...PRE.dog,c,k:k2,g:.44,...x}});for(const k in T)if(T[k].lv===99)T[k].n=0;
+// ===== 동물 2차 추가 =====
+land(0,[
+  ['mbear','반달가슴곰',58,'bear','#23252b','#131418',{snc:'#c9a070',belly:'#fff6e0'}],['grizz','불곰',70,'bear','#8a5a36','#5a3820',{snc:'#c99a6b'}],
+  ['sunb','말레이곰',46,'bear','#2f2a2a','#1a1616',{snc:'#e8b06a',belly:'#e8b06a'}],['wlion','백사자',54,'cat','#fbf6ea','#d9cdb4',{mane:'#efe4cc',tail:'tuft'}],
+  ['liones','암사자',50,'cat','#e2b060','#a87830',{belly:'#f9e3b4',tail:'tuft'}],['dingo','딩고',34,'dog','#e0a860','#a87434',{belly:'#fff0d6'},65],
+  ['rfox','은여우',28,'dog','#5a5f6a','#2f333b',{belly:'#c4c9d0'},60],['marte','담비',22,'weas','#d9a53a','#3a2a1a',{belly:'#fff0c0'},70],
+  ['fsqu','하늘다람쥐',15,'rod','#a89a8a','#6c6054',{belly:'#ffffff',tail:'flat'}],['chipm','줄무늬다람쥐',14,'rod','#c98a4a','#5a3a1a',{stripe:'#5a3a1a',tail:'bush',belly:'#fff0dc'}],
+  ['gibbo','긴팔원숭이',30,'ape','#3a3530','#1f1c18',{snc:'#f3e6d0',g:.7}],['probo','코주부원숭이',34,'ape','#c98a5a','#8a5a30',{snc:'#e8a080',sn:.55,belly:'#f0e0d0'}],
+  ['jmonk','일본원숭이',30,'ape','#b8a890','#7c6c58',{snc:'#e8707a'}],['bull','황소',60,'ox','#b0703a','#6e3f18',{horn:'short'}],
+  ['calf','송아지',30,'ox','#f3e2c4','#b0703a',{patch:'#b0703a',g:.55}],['lamb','아기 양',20,'hoof','#fffaf0','#3f3a36',{wool:1,face:'#3f3a36',g:.4,n:[1,-.4],hs:.4,tail:'puff'}],
+  ['piglet','아기 돼지',18,'ox','#ffc0cb','#f09aa8',{pig:1,g:.3,tail:'line'}],['foal','망아지',30,'hoof','#c98a5a','#6e4424',{g:.9,mn:'#4a2a14',tail:'bush'}],
+  ['cub','아기 호랑이',24,'cat','#f59a3a','#2b1d14',{stripe:'#2b1d14',belly:'#fff3e0',hs:.52,snc:'#fff3e0'}],['lcub','아기 사자',24,'cat','#ecb860','#a87830',{belly:'#f9e3b4',hs:.52,tail:'tuft'}],
+  ['belep','아기 코끼리',40,'bear','#9fb3c2','#788b9a',{ear:'big',trunk:1,tail:'line',hs:.5,sn:0}],['raccoon','라쿤',24,'weas','#9a9a9a','#3a3a3a',{mask:1,b:.52}],
+  ['opos','주머니쥐',20,'rod','#c4c4c4','#6a6a6a',{snc:'#ffffff',tail:'line',l:1}],['quokka','쿼카',20,'rod','#b08a5a','#7a5a34',{tail:'line'}],
+  ['eland','일런드',64,'hoof','#c9a878','#8a6a40',{horn:'long'}],['kudu','쿠두',58,'hoof','#a08a70','#5f4c38',{horn:'long',stripe:'#f3ead8'}],
+  ['spring','스프링복',30,'hoof','#d9a060','#6a3f1a',{belly:'#ffffff',horn:'long'},95],['bhors','흑마',52,'hoof','#2f2f35','#17171b',{n:[1.2,-1],mn:'#17171b',tail:'bush',sn:.5,hs:.34}],
+  ['whors','백마',52,'hoof','#ffffff','#c4ccd4',{n:[1.2,-1],mn:'#e3e8ee',tail:'bush',sn:.5,hs:.34}],['mule','노새',44,'hoof','#7a5a44','#3f2c20',{ear:'long',belly:'#e8dccb'}]
+]);
+arts({land:1,bi:0,sp:30,foot:.6},[
+  ['antb','개미',9,'beetle',['#3a2a22','#1f1410'],{n:16}],['cater','애벌레',12,'centi',['#7fc44a','#3a7a22'],{foot:.42,sp:15}],['worm','지렁이',11,'snake',['#e08a8a','#c46a6a'],{foot:.3,sp:15,bug:1}],
+  ['crick','귀뚜라미',11,'beetle',['#5a4630','#33261a','hop']],['lbug','풍뎅이',12,'beetle',['#2f8f5a','#17553a']],['mcric','방아깨비',13,'beetle',['#9ad04a','#5a8a22','hop']],
+  ['pillb','공벌레',9,'trilo',['#6a7078','#3f444a'],{foot:.65,bug:1}],['gspid','무당거미',14,'spider',['#ffd23f','#23262e'],{foot:.62}]
+]);
+birds({land:1,bi:0,sp:38},[
+  ['roost','수탉',22,'#c4622a','#2f5f4a','#e8a05a','#ffb02e',.35,{n:[.75,-.8],walk:.6,comb:1,tl:2.4}],['dodo','도도새',32,'#8a8f9a','#5f6470','#b4b8c0','#d9c45a',.7,{hook:1,fat:1,n:[.7,-.7],walk:.6,hs:.4,tl:.5}],
+  ['kiwi','키위새',16,'#8a6a4a','#5f452c','#a8855f','#e8d9b0',1.1,{walk:.45,n:[.6,-.3],tl:0,hs:.34}],['secre','뱀잡이수리',34,'#b4bcc4','#2f333b','#e3e8ec','#ffc21a',.35,{hook:1,n:[.9,-1.2],walk:1.2,hs:.26,crest:1}],
+  ['gfowl','뿔닭',20,'#3f4450','#23262e','#5a6070','#e8c9a0',.3,{hd:'#7fb4e0',walk:.5,n:[.7,-.7],tl:.5}]
+]);
+birds({sky:1},[
+  ['kestr','황조롱이',22,'#c4804a','#5a4630','#f3e0c4','#ffc21a',.3,{hook:1,tl:1.8}],['gosha','참매',28,'#6a7684','#434d58','#eef1f4','#ffc21a',.35,{hook:1}],
+  ['osprey','물수리',34,'#5a4632','#3a2c1e','#ffffff','#3a3a3a',.4,{hook:1,hd:'#ffffff'}],['harpy','하피수리',44,'#4f5560','#2f333b','#f3f5f7','#3a3a3a',.45,{hook:1,hd:'#c4c9d0',crest:1}],
+  ['bulbu','직박구리',15,'#7a7f86','#4f5358','#b4b8bc','#2f2f2f',.35],['wagta','할미새',12,'#e3e8ec','#2f333b','#ffffff','#2f2f2f',.3,{tl:2.2}],
+  ['thrus','개똥지빠귀',14,'#8a6a4a','#5a4430','#f0d9b8','#d9a04a',.3],['finch','방울새',11,'#a8b04a','#5a5f2a','#e8e08a','#f0c0a0',.2],['dove','멧비둘기',17,'#b89a8a','#7c6558','#e0ccc0','#4a4a4a',.25],
+  ['heron2','해오라기',24,'#e3e8ec','#2f3b4a','#ffffff','#2f2f2f',.6,{hd:'#2f3b4a',n:[.95,-.5]}],['cormo','가마우지',26,'#2a2f33','#16191c','#3f464c','#e0c46a',.6,{hook:1,n:[1,-.6]}],
+  ['tern','제비갈매기',18,'#f3f7fa','#b4c0ca','#ffffff','#ff7a2e',.5,{hd:'#23262e',tl:2}],['lovb','모란앵무',12,'#5fd06a','#2f8f3a','#ffe86a','#e8382f',.2,{hook:1,hd:'#ff8a5a'}],
+  ['cocat','코카투',22,'#ffffff','#e8eaec','#fff9d0','#4a4a4a',.3,{hook:1,crest:1}],['quetz2','케찰',16,'#2fc47a','#1f8f5a','#e8382f','#e8d94a',.25,{tl:3.6}],
+  ['parad','극락조',18,'#8a3a1a','#ffd23f','#2f8f5a','#9ad0e8',.3,{tl:3.2}],['crane2','재두루미',38,'#b4bcc4','#6a737c','#e8ecef','#8a8f5a',.7,{n:[1.4,-.4],lg:1,hd:'#ffffff'}],
+  ['swift','칼새',12,'#3a3f47','#23262b','#5a606a','#2f2f2f',.15,{tl:2},{sp:110}]
+]);
+arts({sky:1,up:1,sp:55},[
+  ['fly','파리',8,'bee',['#4a5a4a','#23261f']],['mosq','모기',7,'bee',['#8a8f9a','#3a3f47']],['bumbl','호박벌',13,'bee',['#ffb81f','#1f170f']],
+  ['swall2','호랑나비',15,'bfly',['#ffe04a','#23262e']],['cabba','배추흰나비',12,'bfly',['#ffffff','#c4d0c4']],['lunam','긴꼬리산누에나방',16,'bfly',['#a8f0b0','#5fb87a']]
+]);
+land(1,[
+  ['kfox','키트여우',22,'dog','#e8c890','#a8854f',{ear:'huge',belly:'#fff6e4'},65],['dhare','멧토끼',20,'rod','#c9a878','#8a6a44',{ear:'long',g:.4},80],
+  ['pecc','페커리',30,'ox','#6a6058','#3f3832',{pig:1,g:.38}],['dgaz','사막가젤',30,'hoof','#f0d9b0','#a8854f',{horn:'long',belly:'#ffffff'},90],
+  ['honey','벌꿀오소리',26,'weas','#2f2f33','#17171a',{b:.5,face:'#e3e3e3'}]
+]);
+arts({land:1,bi:1,sp:35,foot:.45},[
+  ['gila','독도마뱀',26,'lizard',['#2f2a2a','#ff8a4a']],['thorn','가시도마뱀',16,'lizard',['#d9a05a','#8a5a22']],['sidew','사이드와인더',22,'snake',['#f0d9a8','#b08a50'],{foot:.3}],
+  ['dbeet','거저리',10,'beetle',['#23262e','#111318'],{foot:.6}],['locus','사막메뚜기',12,'beetle',['#e8c44a','#a87f1f','hop'],{foot:.6}]
+]);
+birds({sky:1,bi:1},[['dfalc','사막매',26,'#c9a878','#8a6a44','#fff3e0','#ffc21a',.3,{hook:1}]]);
+land(2,[
+  ['mink','밍크',20,'weas','#4a3528','#2a1c14',{},65],['sitat','시타퉁가',44,'hoof','#8a6a50','#5a4030',{horn:'long',stripe:'#f0e6d6'}],
+  ['marsh','늪사슴',50,'hoof','#c98a50','#7a4a24',{horn:'antler',belly:'#fff0dc'}],['babir','바비루사',40,'ox','#8a7a70','#5a4c44',{pig:1,tusk:.8,g:.5}],
+  ['swrab','늪토끼',18,'rod','#8a6a50','#5a4030',{ear:'long',g:.35}],['tiger2','수마트라호랑이',52,'cat','#e8742a','#23160f',{stripe:'#23160f',belly:'#fff0e0',snc:'#fff0e0'},65],
+  ['cloud','구름표범',42,'cat','#c9b08a','#5a4a34',{spot:'#4a3a28',tail:'bush'},65],['tarsi','안경원숭이',14,'ape','#b89a70','#7c6444',{ear:'huge',hs:.56,snc:'#b89a70',tail:'line'}]
+]);
+arts({land:1,bi:2,sp:35,foot:.45},[
+  ['salam','불도롱뇽',18,'lizard',['#23262e','#ffd23f']],['gsala','장수도롱뇽',44,'lizard',['#6a5a4a','#3f342a']],['mudsk','말뚝망둥어',14,'lizard',['#8a8a6a','#5a5a3f']],
+  ['mata','마타마타거북',36,'tort',['#8a7a5a','#5a4a30','#6a5a40'],{sp:14,foot:.6}],['softs','자라',26,'tort',['#8a9a6a','#5a6a40','#6f8050'],{sp:20,foot:.6}],
+  ['boa','보아뱀',54,'snake',['#b08a5a','#5a3a1f'],{foot:.3}],['mamba','블랙맘바',44,'snake',['#4a4a4a','#23232a'],{foot:.3,sp:60}],['tboa','티타노보아',110,'snake',['#6a7a4a','#33401f'],{foot:.3,lv:24}],
+  ['wstri','소금쟁이',10,'spider',['#4a4a3a','#8a8a6a'],{foot:.62}],['dbeetle','물방개',11,'beetle',['#23331f','#c4a83a'],{foot:.6}]
+]);
+birds({land:1,bi:2,sp:35},[
+  ['spoonR','분홍저어새',30,'#ffb0c4','#ff7a9a','#ffd9e3','#8a8a7a',1.1,{n:[.95,-1.1],walk:.95,hs:.28}],['rail','뜸부기',16,'#8a6a4a','#5a4430','#c4a888','#e8382f',.4,{walk:.6,n:[.7,-.6],tl:.4}],
+  ['bitte','알락해오라기',26,'#c9a86a','#7c6238','#f0e0b8','#d9c45a',.8,{n:[.9,-1.1],walk:.9,hs:.26}]
+]);
+hks({land:1,bi:3,foot:.36,sp:40},[['sarco','사르코수쿠스',118],['dsuch','데이노수쿠스',110]]);
+arts({land:1,bi:3,sp:65,foot:1.15},[
+  ['alber','알베르토사우루스',88,'trex',['#7a8f6a','#46583a']],['dasp','다스플레토사우루스',96,'trex',['#8f6a5a','#553a2f']],['acro','아크로칸토사우루스',106,'trex',['#6a7a8f','#3a465a','sail']],
+  ['majun','마준가사우루스',70,'trex',['#9a8a4a','#5f5422','dome']],['torvo','토르보사우루스',92,'trex',['#b06a3a','#6a3a1a']],['yutyr','유티라누스',86,'trex',['#e8e0d0','#a89a84']],
+  ['herre','헤레라사우루스',44,'trex',['#a87a5a','#6a4830']],['eorap','에오랍토르',20,'trex',['#c4a06a','#7f6234']],['micro','미크로랍토르',16,'trex',['#2f3a5a','#171f33']],
+  ['mono','모노니쿠스',20,'trex',['#d9b88a','#96744a']],['conca','콘카베나토르',62,'trex',['#7f8f4a','#4a5524','sail']],['irrit','이리타토르',76,'trex',['#5a8a7a','#2f5449','sail']],
+  ['austr','아우스트랄로베나토르',64,'trex',['#8a6a8f','#553f5a']],['nano','나노티라누스',54,'trex',['#a05a4a','#5f2f24']],['guan','구안롱',36,'trex',['#6a9a7a','#c4442f','dome']],
+  ['sinor','시노르니토사우루스',18,'trex',['#c9783a','#7a4418']],['pyror','피로랍토르',24,'trex',['#d94f2f','#7a2414']],['austro','아우스트로랍토르',52,'trex',['#8fa0a8','#56646b']],
+  ['dakot','다코타랍토르',50,'trex',['#7a5a3a','#463220']],['strut','스트루티오미무스',44,'trex',['#c4b08a','#857452'],{sp:105}],['ornit','오르니토미무스',40,'trex',['#a8c48a','#6a8450'],{sp:105}],
+  ['deinoch','데이노케이루스',104,'trex',['#8f7f6a','#5a4e3f','sail']],['korea','코레아노사우루스',26,'trex',['#6fae8f','#3f7459']],['pachyc','파키케팔로사우루스',56,'trex',['#8fae5a','#566f2c','dome']],
+  ['hetero','헤테로돈토사우루스',18,'trex',['#b8c46a','#768236']],['hypsi','힙실로포돈',24,'trex',['#7fb86a','#4a7c38']],['dryo','드리오사우루스',34,'trex',['#a8a06a','#6c6638']]
+]);
+land(3,[
+  ['bront','브론토사우루스',132,'sauro','#8a9a8a','#5a685a',{},28],['salta','살타사우루스',96,'sauro','#b09a7a','#75624a',{armor:1},30],['titan','티타노사우루스',136,'sauro','#a88a9a','#6c5562',{},28],
+  ['super','수퍼사우루스',142,'sauro','#7a8fa8','#4c5d74',{},26],['seism','세이스모사우루스',144,'sauro','#9a8a7a','#62574c',{},26],['giraff','기라파티탄',134,'sauro','#c4a86a','#85703c',{n:[1.4,-2.1]},28],
+  ['dicra','디크라에오사우루스',84,'sauro','#6a9a8a','#3f6457',{plates:'#e8a04a',n:[1.3,-1.1]}],['nige','니제르사우루스',70,'sauro','#a8b08a','#6c7452',{n:[1.3,-.8]}],
+  ['pukyo','부경고사우루스',120,'sauro','#8fa8c4','#56708a',{},28],['patag','파타고티탄',148,'sauro','#b08f70','#735a42',{},25],['dread','드레드노투스',146,'sauro','#7f8a6a','#4f573f',{},25],
+  ['shuno','슈노사우루스',76,'sauro','#c49a7a','#856248',{tail:'club',n:[1.3,-1.2]}],['ouran','오우라노사우루스',78,'duck4','#b0a05a','#70642c',{plates:'#e8603a'}],
+  ['saurol','사우롤로푸스',90,'duck4','#8a9a6a','#566438',{crest:1}],['tsint','친타오사우루스',86,'duck4','#6a8fb0','#3f5f7c',{crest:1}],['hadro','하드로사우루스',88,'duck4','#a89070','#6c5a42'],
+  ['olor','올로로티탄',92,'duck4','#c47f6a','#3f6a8a',{crest:1}],['muta','무타부라사우루스',74,'duck4','#8f8a5a','#5a5632'],['campt','캄프토사우루스',52,'duck4','#9aae7a','#62744a'],
+  ['chasm','카스모사우루스',84,'horn4','#b08a5a','#735530',{horn:'tri',frill:'#e86a5a'}],['einio','에이니오사우루스',76,'horn4','#8a9a7a','#566448',{horn:'nose',frill:'#c4a04a'}],
+  ['diabl','디아블로케라톱스',78,'horn4','#a0604a','#683828',{horn:'tri',frill:'#3f3f4a'}],['kosmo','코스모케라톱스',80,'horn4','#6a8a9a','#3f5866',{horn:'tri',frill:'#e8c04a'}],
+  ['lepto','렙토케라톱스',30,'horn4','#c4b07a','#857446',{frill:'#a8703a'}],['koreac','코리아케라톱스',26,'horn4','#8fb08a','#587856',{frill:'#e88a5a'}],
+  ['sinoc','시노케라톱스',86,'horn4','#b07a6a','#734a3e',{horn:'nose',frill:'#6a9ac4'}],['tuoji','투오지앙고사우루스',78,'horn4','#a08a5a','#685630',{plates:'#c45a3a',hs:.28,n:[1.2,.05]}],
+  ['huaya','후아양고사우루스',56,'horn4','#7a9a6a','#4c683f',{plates:'#e8b04a',hs:.3,n:[1.2,.05]}],['minmi','민미',40,'tank','#b09a6a','#75643c',{tail:'thick'}],
+  ['gasto','가스토니아',56,'tank','#8a7a5a','#5a4e36',{tail:'thick'}],['pinac','피나코사우루스',58,'tank','#c4a878','#857048'],['talar','탈라루루스',56,'tank','#9a8a8a','#625656'],
+  ['scel','스켈리도사우루스',48,'tank','#7f8f5a','#4f5a32',{tail:'thick'}],['edapho','에다포사우루스',46,'tank','#6a9a5a','#3f6432',{armor:0,plates:'#c4e04a',tail:'thick',b:.42,hs:.34}],
+  ['postos','포스토수쿠스',60,'tank','#8a6a4a','#5a4028',{armor:0,tail:'thick',hs:.44,b:.45,g:.45}],['scuto','스쿠토사우루스',58,'tank','#a89a7a','#6c6248',{tail:'thick',g:.38}],
+  ['lystr','리스트로사우루스',34,'tank','#b08f7a','#735a4a',{armor:0,tail:'none',tusk:.6,hs:.46,b:.6}],['dicyn','디키노돈',32,'tank','#8a8a6a','#5a5a40',{armor:0,tail:'none',tusk:.6,hs:.46,b:.6}]
+]);
+birds({sky:1,bi:3},[
+  ['anhan','안항구에라',44,'#c4c9d0','#e8503a','#f3f5f7','#e8c07a',1.2,{crest:1}],['dsung','중가립테루스',34,'#a88a5a','#6c5430','#f0e0c0','#e88a3a',1,{crest:1}],
+  ['nycto','닉토사우루스',36,'#d9d0b8','#96896a','#fff9e8','#c4a05a',1,{crest:1}],['tupux','투푸수아라',42,'#3f6a8f','#e86a3a','#e8f0f5','#3f3f3f',.9,{crest:1}],
+  ['hatze','하체곱테릭스',78,'#c9b08a','#8a7450','#f5ecd8','#d9903a',1.5,{crest:1,n:[1.25,-.6]}],['confu','공자새',16,'#5a4a3a','#2f261c','#d9c8a8','#3f3f3f',.3,{tl:3}],
+  ['ichthy','이크티오르니스',18,'#e3e8ec','#6a737c','#ffffff','#d9a04a',.6]
+]);
+hks({sp:55},[['plio','플리오사우루스',116],['notho','노토사우루스',60],['shoni','쇼니사우루스',136],['ophth','옵탈모사우루스',66],['dakos','다코사우루스',76]]);
+arts({sp:40,tab:15},[['arche','아르켈론',96,'turtle',['#6a5a4a','#8a7a64','#7a8a6a']],['anoma','아노말로카리스',34,'shrimp',['#e8785a','#b04a2f']],['ortho','직각앵무조개',30,'squid',['#e8d0a0','#b08a50','#fff3d6']],
+  ['xiph','크시팍티누스',86,'fishy',['#6a8a9a','#3a5564','#e3eef2',.4]],['leeds','리드시크티스',132,'fishy',['#8a9a8a','#566456','#e0e8e0',.4]]]);
+arts({up:1,floor:1,sp:20,tab:15},[['eury','바다전갈',40,'lobster',['#7a8a5a','#4f5a36','#9aae70']]]);
+land(4,[
+  ['masto','마스토돈',104,'bear','#7a5a40','#4f3826',{trunk:1,shag:1,tail:'line',hs:.5,sn:0}],['wmamm','아기 매머드',50,'bear','#9a6a44','#62422a',{trunk:1,shag:1,tail:'line',hs:.52,sn:0}],
+  ['glypt','글립토돈',64,'tank','#7a6a5a','#4a3f34',{shell:1}],['megath','메가테리움',96,'bear','#8a6a4a','#5a4028',{shag:1,g:.5,n:[1,-.9]}],
+  ['dwolf','다이어울프',50,'dog','#6a6a70','#3a3a40',{},65],['clion','동굴사자',62,'cat','#d9c49a','#96825a',{tail:'tuft',b:.52}],['aurochs','오록스',76,'ox','#3f342c','#231c17',{horn:'buff'}],
+  ['pika','우는토끼',12,'rod','#b89a70','#7c6444',{tail:'none'}],['marmo','마멋',22,'rod','#a8854f','#6c5430',{tail:'bush'}],['sable','검은담비',20,'weas','#3a2a22','#1f1612',{}],
+  ['stib','시베리아호랑이',64,'cat','#f0a04a','#2b1d14',{stripe:'#2b1d14',belly:'#fff3e0',snc:'#fff3e0',b:.54},60],['amurl','아무르표범',50,'cat','#f0d08a','#8a6a2c',{spot:'#3b2812',belly:'#fff6e0',tail:'bush'},70],
+  ['elk','와피티사슴',66,'hoof','#a8804f','#5a3d24',{horn:'antler',belly:'#e8d8c4'}],['tpony','프르제발스키말',44,'hoof','#d9b88a','#8a6a44',{mn:'#3f2c1c',g:.6,belly:'#fff3e0'}],
+  ['takin','타킨',58,'ox','#d9b06a','#8a6a34',{horn:'buff',shag:1}]
+]);
+hks({land:1,bi:4,foot:.36,sp:22},[['nfurs','북방물개',48]]);
+arts({land:1,bi:4,sp:22,foot:1.05},[['auk','큰바다쇠오리',26,'pengu',['#23262e','#17191d','#23262e']],['kingp','임금펭귄',34,'pengu',['#3a4654','#232c36','#1c232b']],
+  ['adeli','아델리펭귄',24,'pengu',['#262c36','#181c23','#14181d']],['fairy','쇠푸른펭귄',16,'pengu',['#4a6a9a','#2f4a70','#3a5a8a']]]);
+hks({sp:55},[['furse','물개',52],['stell','큰바다사자',80],['nurse','수염상어',70],['zebra2','얼룩말상어',62],['black','흑기흉상어',60],['whtip','백기흉상어',64],['greenl','그린란드상어',104],
+  ['megam','메가마우스상어',96],['cookie','쿠키커터상어',26],['port','괭이상어',36],['angel2','전자리상어',48],['frill','주름상어',58],['sawf','톱가오리',70],['finw','참고래',142],['seiw','보리고래',124],
+  ['rightw','긴수염고래',132],['basil2','바실로사우루스',128],['livya','리비아탄',138],['cuvier','부리고래',86],['commer','커머슨돌고래',46],['spinn','스피너돌고래',56],['risso','큰코돌고래',70],
+  ['irraw','이라와디돌고래',58],['rivd','양쯔강돌고래',56],['vaquit','바키타',44],['oarf','산갈치',90],['gulper','풍선장어',36,{deep:1}]]);
+arts({sp:55},[
+  ['tilap','틸라피아',20,'fishy',['#9aa08a','#626852','#eef0e4',.56]],['pike','강꼬치고기',40,'fishy',['#7a8a4a','#4a5628','#eef2d0',.28,'#4a5628']],['gar','가아',52,'fishy',['#8a8a5a','#565630','#e8e8c4',.2]],
+  ['loach','미꾸라지',12,'fishy',['#b09a5a','#756430','#f0e6c0',.2]],['stickl','큰가시고기',9,'fishy',['#6a9a8a','#e8503a','#e0f0ea',.4]],['minno','피라미',9,'fishy',['#a8c4c4','#6a8a8a','#f5fbfb',.34],{n:24}],
+  ['rbow','무지개송어',26,'fishy',['#8fa88a','#e87a9a','#f5f0e8',.4]],['char','산천어',20,'fishy',['#a89a6a','#5a6a8a','#fff3dc',.4,'#5a6a8a']],['smelt','빙어',9,'fishy',['#d9e8e8','#9ab4b4','#ffffff',.3],{n:24}],
+  ['gurn','성대',24,'fishy',['#e86a4a','#3f8fd0','#ffe0d4',.4,0,'wing'],{sp:35}],['pipef','실고기',14,'fishy',['#a8a06a','#6c6638','#e8e4c4',.12]],['boxf','거북복',16,'fishy',['#ffd83a','#23262e','#fff3a8',.8]],
+  ['porcf','가시복',22,'fishy',['#d9c08a','#96804a','#fff9e8',.75,0,'fan'],{sp:25}],['moori','깃대돔',18,'fishy',['#fff3a8','#23262e','#ffffff',.95,'#23262e']],['damsl','자리돔',10,'fishy',['#3f7fe0','#ffd23f','#a8d0ff',.6],{n:20}],
+  ['mandar','만다린피시',10,'fishy',['#2f7fd0','#ff8a2e','#3fc48a',.5,'#ff8a2e']],['goby','망둥어',10,'fishy',['#c4b08a','#857452','#f3ead8',.34]],['anthi','안티아스',10,'fishy',['#ff8a4a','#e05a8a','#ffd0b0',.5],{n:20}],
+  ['bonit','가다랑어',32,'fishy',['#3a5f9a','#1f3a66','#e8f0f8',.42,'#1f3a66'],{sp:90}],['spmack','삼치',36,'fishy',['#5f8fb0','#33566f','#f0f6fa',.3],{sp:85}],['bluef','참다랑어',56,'fishy',['#23416f','#ffd23f','#dfe9f3',.48],{sp:95}],
+  ['yftun','황다랑어',48,'fishy',['#2f5f9a','#ffd83a','#e8f0f8',.46],{sp:95}],['wahoo','와후',50,'fishy',['#3f6fb0','#1f3f6f','#e3eef8',.24,'#1f3f6f'],{sp:110}],['tarpo','타폰',60,'fishy',['#b4c4d0','#6f8494','#f5f9fb',.42]],
+  ['opah','붉평치',50,'fishy',['#8fa8c4','#e8442f','#ffb0a0',.9]],['wolfF','늑대고기',44,'fishy',['#6a7480','#3f4750','#c4ccd4',.4,0,'blob']],
+  ['viperf','바이퍼피시',20,'fishy',['#2a3a4a','#7fd0ff','#3f5568',.34],{deep:1}],['lantern','샛비늘치',9,'fishy',['#3a4a5a','#9ae0ff','#5a7088',.42],{deep:1,n:20}],
+  ['hatchet','도끼고기',10,'fishy',['#c4d0d9','#6f8494','#f0f6fa',.9],{deep:1}],['fangt','귀신고기',16,'fishy',['#3a2a2a','#1c1414','#5a4444',.66,0,'blob'],{deep:1}],['dragonf','드래곤피시',22,'fishy',['#23262e','#ff5a4a','#3a3f4a',.26],{deep:1}]
+]);
+arts({sp:40},[
+  ['prawn','대하',16,'shrimp',['#e8a08a','#c4604a']],['cshri','청소새우',10,'shrimp',['#ffffff','#e8382f']],['squidH','훔볼트오징어',44,'squid',['#c4443a','#8a241c','#f0a09a']],
+  ['gsquid','콜로살오징어',90,'squid',['#d9605a','#96302c','#ffb0a8'],{deep:1}],['logg','붉은바다거북',50,'turtle',['#a8643a','#c98a5a','#c4a86a']],['skate','홍어',40,'ray',['#8a6a5a','#5a4034','#d9b8a0']],
+  ['boxj','상자해파리',20,'jelly2',['#d9f0ff','#a8d0f0'],{up:1,sp:14}],['pmow','고깔해파리',22,'jelly2',['#7a8fff','#c45ae0'],{up:1,sp:14}],['combj','빗해파리',14,'jelly2',['#ffd9f0','#ff9ad0'],{up:1,sp:14}]
+]);
+arts({up:1,floor:1,sp:3},[
+  ['clam','조개',14,'clam',['#f0e0c0','#b09a70']],['scall','가리비',14,'clam',['#ff9a7a','#c4553a']],['gclam','대왕조개',40,'clam',['#4a8fd0','#2f5f9a']],['musse','홍합',12,'clam',['#3a3a5a','#17172a']],
+  ['anemo','말미잘',20,'anemo',['#ff7fa8','#e8507a']],['anemo2','초록말미잘',24,'anemo',['#7fe08a','#3fa85a']],['isopo','심해등각류',22,'trilo',['#d9c8e0','#8a7a9a'],{sp:15}]
+]);
+T.elasm.tab=15;T.mjelly.up=T.lmane.up=1;
+land(6,[['smous','초원쥐',12,'rod','#d9b06a','#96743a',{belly:'#fff3dc',tail:'line'}],['share','초원토끼',16,'rod','#c9a060','#8a6a34',{ear:'long',g:.35},75]]);
+arts({land:1,bi:6,sp:30,foot:.6},[['termi','흰개미',9,'beetle',['#f0e0c0','#b09a70'],{n:14}]]);
+arts({land:1,bi:7,sp:30,foot:.6},[['leafc','가위개미',9,'beetle',['#a8502a','#6a2c14'],{n:14}]]);
+land(8,[['mhare','산토끼',16,'rod','#a89a8a','#6c6054',{ear:'long',g:.35},75],['muskd','사향노루',30,'hoof','#7a5a40','#4a3424',{tusk:.5,g:.6,tail:'puff'}]]);
+land(5,[['bunny','집토끼',14,'rod','#ffffff','#d9c8c0',{ear:'long',g:.3}],['duckl','아기 오리',11,'rod','#ffe05a','#f2c02e',{ear:'none',tail:'none',snc:'#ff9d2e',sn:.4,g:.2}]]);
+const MOVE={5:'pig sheep chick cow goose goat donk horse2 turky pony alpa llama bull calf lamb piglet foal roost chicky mule whors bhors mouse guine hamst kitty puppy husky shiba jindo poodl dalma bcat ccat',
+  6:'lion zebra giraf eleph rhino chee leop ostr gnu gazel impal lyca serv cara babo aard liones wlion lcub belep eland kudu spring secre gfowl hyena wart meer kanga walla emu dingo vultu',
+  7:'tigr goril monkey panda orang chimp lemur sloth bpan gibbo probo jmonk sunb cub peaco casso pangol ermi2 okapi bongo jagu tapir cham mandr tiger2 cloud tarsi darts tfrog redef boa pytho kcobr taran parrot toucan macaw hornb parad quetz2 cocat lovb budgi harpy morph fbat',
+  8:'ibex yak mgoat dalls sleop mbear grizz puma lynx redp takin marmo pika chinc condo geagl'};
+for(const b in MOVE)for(const k of MOVE[b].split(' ')){if(!T[k])throw Error('없는 동물 '+k);T[k].bi=+b}
+T.jumpy.bi=1;
+const LV={pig:4,sheep:5,goat:5,cow:8,donk:6,horse2:8,goose:2,chick:2,turky:4,bull:10,pony:5,alpa:6,llama:7,mouse:1,gfowl:1,meer:2,gazel:3,zebra:6,lion:8,giraf:10,eleph:12,rhino:14,tigr:8,goril:10,monkey:3,panda:9,ibex:5,yak:9};
+for(const k in LV)T[k].lv=LV[k];
+for(const k in T){const q=T[k];q.ph=Math.random();q.pts=q.pts||q.lv*15;q.xp=q.xp||q.lv;if(q.land){q.up=1;q.bi=q.bi||0}if(q.sky)q.n=Math.round(q.n*1.8);q.foot=q.foot||(q.an?q.an.b+q.an.g:q.bd&&q.bd.walk?.5+q.bd.walk:0)}
+// tail/dor: 꼬리와 등지느러미 모양, art: 먹이 그림을 크게 쓰는 포식자
+const KIND={
+  white:{name:'백상아리',top:'#3f6480',dk:'#2b4a63',belly:'#eef7fa',sh:'#c5dce6',th:26,bh:26,fx:38,eye:[38,-8],teeth:1,gill:1},
+  hammer:{name:'귀상어',top:'#7d8f5a',dk:'#566640',belly:'#f6f3dc',sh:'#d9d6b4',th:24,bh:24,fx:34,teeth:1,gill:1},
+  whale:{name:'고래',top:'#2f7fd6',dk:'#1c579c',belly:'#e4f3ff',sh:'#a9cdec',th:46,bh:44,fx:62,eye:[22,-1],tail:'fluke',dor:'small',big:1},
+  orca:{name:'범고래',top:'#1b2430',dk:'#0c121a',belly:'#ffffff',sh:'#cfd9e2',th:32,bh:30,fx:48,eye:[41,-7],teeth:1,tail:'fluke',dor:'tall'},
+  mosa:{name:'모사사우루스',top:'#2f9e6b',dk:'#1b6b4a',belly:'#f3f0b8',sh:'#d0cc86',th:20,bh:20,fx:20,eye:[24,-11],teeth:1,tail:'long',dor:'ridge',fin2:1},
+  croc:{name:'악어',top:'#6f9b3c',dk:'#48692a',belly:'#eee8b0',sh:'#cbc585',th:17,bh:18,fx:14,eye:[20,-15],teeth:2,tail:'croc',dor:'ridge'},
+  narwhal:{name:'일각돌고래',top:'#8fa6bd',dk:'#5f7891',belly:'#f4f8fb',sh:'#cfdce6',th:31,bh:28,fx:62,eye:[36,-4],tail:'fluke',dor:'none'},
+  eel:{name:'뱀장어',top:'#5c6b3a',dk:'#3f4b27',belly:'#e9e2a0',sh:'#c8c078',th:17,bh:16,fx:46,eye:[42,-6],teeth:1,tail:'eel',dor:'none'},
+  squid:{name:'대왕오징어',art:'squid',r:50,back:1},
+  dolphin:{name:'돌고래',top:'#5aa0cf',dk:'#3677a5',belly:'#f3fafd',sh:'#c3dcea',th:28,bh:24,fx:46,eye:[34,-6],tail:'fluke',dor:'shark'},
+  tiger:{name:'뱀상어',top:'#7f9a94',dk:'#4d645f',belly:'#f4f6ea',sh:'#cfd6c6',th:27,bh:27,fx:44,eye:[38,-8],teeth:1,gill:1},
+  mega:{name:'메갈로돈',top:'#7a5a50',dk:'#523a33',belly:'#f5e9dd',sh:'#d6c2b2',th:36,bh:32,fx:46,eye:[36,-10],teeth:2,gill:1},
+  wshark:{name:'고래상어',top:'#4a7898',dk:'#2f5470',belly:'#eef5f8',sh:'#c4d8e2',th:28,bh:26,fx:62,eye:[42,-5],gill:1},
+  sperm:{name:'향유고래',top:'#6d7480',dk:'#4a505b',belly:'#c9ced6',sh:'#a3aab5',th:36,bh:26,fx:84,eye:[20,0],teeth:1,tail:'fluke',dor:'small'},
+  beluga:{name:'벨루가',top:'#f2f7fa',dk:'#a9bfcc',belly:'#ffffff',sh:'#d3e0e8',th:34,bh:30,fx:72,eye:[36,-5],tail:'fluke',dor:'none'},
+  saw:{name:'톱상어',top:'#b08d57',dk:'#7d6238',belly:'#fbf3df',sh:'#dccdaa',th:20,bh:20,fx:34,eye:[38,-7],teeth:1,gill:1},
+  plesi:{name:'수장룡',art:'plesi',r:50,mouth:[1.42,-.8,.16]},
+  dunk:{name:'갑옷물고기',top:'#8c6239',dk:'#5c3d20',belly:'#e3c99b',sh:'#bfa273',th:34,bh:32,fx:60,eye:[36,-9],teeth:2,tail:'fan',dor:'small'},
+  piranha:{name:'피라냐',top:'#4f6f8c',dk:'#344e66',belly:'#ff5a4e',sh:'#d43c36',th:42,bh:42,fx:46,eye:[34,-10],teeth:2,tail:'fan',dor:'small'},
+  seal:{name:'물범',top:'#8d99a3',dk:'#65727d',belly:'#e8edf0',sh:'#c3ccd3',th:28,bh:28,fx:58,eye:[42,-8],tail:'fan',dor:'none'},
+  penguin:{name:'펭귄',art:'penguin',r:50,mouth:[1.2,.1,.14]},
+  ray:{name:'만타가오리',art:'ray',r:56,mouth:[.8,.08,.16]},
+  turtle:{name:'바다거북',art:'turtle',r:52,mouth:[1.34,.06,.15]},
+  mako:{name:'청상아리',top:'#2f62b0',dk:'#1c3f78',belly:'#f4f9fd',sh:'#c3d6ea',th:22,bh:21,fx:32,eye:[37,-7],teeth:2,gill:1},
+  hump:{name:'혹등고래',top:'#3c4a5c',dk:'#242f3d',belly:'#dfe7ee',sh:'#b2c0cc',th:42,bh:46,fx:58,eye:[22,0],tail:'fluke',dor:'small',big:1},
+  dugong:{name:'듀공',top:'#a79c94',dk:'#7b716a',belly:'#e6ded6',sh:'#c7bdb4',th:32,bh:30,fx:74,eye:[38,-8],tail:'fluke',dor:'none'},
+  lion2:{name:'바다사자',top:'#8a5a36',dk:'#5f3a1f',belly:'#d9ae82',sh:'#b98a5e',th:25,bh:28,fx:54,eye:[42,-8],tail:'fan',dor:'none'},
+  ribbon:{name:'갈치',top:'#d9e3ec',dk:'#9fb1c0',belly:'#ffffff',sh:'#bfcdd8',th:16,bh:15,fx:44,eye:[42,-5],teeth:1,tail:'eel',dor:'none'},
+  // 추가 종 (바다짐승, 상어, 어룡 등)
+  tylo:{name:'틸로사우루스',top:'#33567a',dk:'#1d3550',belly:'#e8eef0',sh:'#b4c4cc',th:23,bh:22,fx:18,eye:[24,-12],teeth:2,tail:'long',dor:'ridge',fin2:1,cat:15},
+  ichth:{name:'이크티오사우루스',top:'#4f7f8f',dk:'#2f525f',belly:'#eaf3ef',sh:'#bcd0cc',th:27,bh:25,fx:34,eye:[36,-6],teeth:1,cat:15},
+  lioph:{name:'리오플레우로돈',top:'#3a3f4a',dk:'#22252d',belly:'#e6e6dc',sh:'#bcbcae',th:27,bh:25,fx:24,eye:[26,-13],teeth:2,tail:'long',dor:'none',fin2:1,cat:15},
+  krono:{name:'크로노사우루스',top:'#5f7a4f',dk:'#3a4f2f',belly:'#f0edd0',sh:'#c9c5a0',th:25,bh:25,fx:20,eye:[25,-12],teeth:2,tail:'long',dor:'none',fin2:1,cat:15},
+  alli:{name:'앨리게이터',top:'#4a5a3f',dk:'#2c3825',belly:'#dcd9b4',sh:'#b4b18a',th:18,bh:19,fx:18,eye:[20,-15],teeth:1,tail:'croc',dor:'ridge',legs:1,cat:10},
+  gavi:{name:'가비알',top:'#8f8a5a',dk:'#5f5b34',belly:'#f3efcf',sh:'#cfcaa0',th:14,bh:15,fx:4,eye:[17,-13],teeth:2,tail:'croc',dor:'ridge',legs:1,cat:10},
+  bluew:{name:'대왕고래',top:'#4a7296',dk:'#2f5070',belly:'#cfe0ec',sh:'#9dbbd0',th:38,bh:38,fx:52,eye:[20,0],tail:'fluke',dor:'small',big:1},
+  minke:{name:'밍크고래',top:'#3f4a55',dk:'#29313a',belly:'#f6f8fa',sh:'#c4ccd4',th:32,bh:32,fx:44,eye:[24,-3],tail:'fluke',dor:'small',big:1},
+  grayw:{name:'귀신고래',top:'#87929c',dk:'#5f6972',belly:'#c4ccd2',sh:'#a0aab2',th:38,bh:36,fx:50,eye:[22,0],tail:'fluke',dor:'small',big:1,dots:1},
+  bowhe:{name:'북극고래',top:'#262b33',dk:'#171a20',belly:'#e3e6ea',sh:'#8d949d',th:46,bh:44,fx:70,eye:[20,4],tail:'fluke',dor:'none',big:1},
+  pilot:{name:'들쇠고래',top:'#2c313a',dk:'#1b1f25',belly:'#6d747e',sh:'#4d535c',th:34,bh:28,fx:80,eye:[36,-5],tail:'fluke',dor:'shark'},
+  falsk:{name:'범고래붙이',top:'#33383f',dk:'#202429',belly:'#5b626b',sh:'#454b53',th:28,bh:26,fx:58,eye:[38,-6],teeth:1,tail:'fluke',dor:'shark'},
+  porpo:{name:'상괭이',top:'#9aa6b2',dk:'#6f7b87',belly:'#e6ebef',sh:'#bcc6ce',th:30,bh:27,fx:72,eye:[38,-5],tail:'fluke',dor:'none'},
+  pinkd:{name:'분홍돌고래',top:'#ffa8ba',dk:'#e07f96',belly:'#ffe6ec',sh:'#ffc9d5',th:28,bh:24,fx:46,eye:[34,-6],tail:'fluke',dor:'small',beak:1},
+  dusky:{name:'까치돌고래',top:'#23272e',dk:'#14171b',belly:'#ffffff',sh:'#d3d9df',th:30,bh:28,fx:52,eye:[40,-7],tail:'fluke',dor:'shark'},
+  manat:{name:'매너티',top:'#8d9490',dk:'#666c69',belly:'#c4cac6',sh:'#a6adaa',th:38,bh:36,fx:80,eye:[36,-8],tail:'fan',dor:'none'},
+  moray:{name:'곰치',top:'#c4a03a',dk:'#6f5618',belly:'#f0dc9a',sh:'#cdb56a',th:20,bh:18,fx:44,eye:[42,-8],teeth:2,tail:'eel',dor:'none',dots:1},
+  eleel:{name:'전기뱀장어',top:'#4f5560',dk:'#33373f',belly:'#ff9a4a',sh:'#d9782e',th:18,bh:17,fx:52,eye:[44,-5],tail:'eel',dor:'none'},
+  conge:{name:'붕장어',top:'#8a7a6a',dk:'#5d5044',belly:'#f3ece2',sh:'#cfc4b6',th:16,bh:15,fx:42,eye:[42,-6],tail:'eel',dor:'none'},
+  lemon:{name:'레몬상어',top:'#d9c46a',dk:'#a08c3a',belly:'#fffbe6',sh:'#e3d9ae',th:24,bh:24,fx:40,eye:[38,-7],teeth:1,gill:1},
+  blues:{name:'청새리상어',top:'#3f7fd0',dk:'#255596',belly:'#f6fafd',sh:'#c4d9ec',th:21,bh:20,fx:30,eye:[36,-7],teeth:1,gill:1},
+  bulls:{name:'황소상어',top:'#8a9096',dk:'#5f656b',belly:'#f6f7f8',sh:'#cdd1d5',th:32,bh:30,fx:58,eye:[42,-9],teeth:1,gill:1},
+  thres:{name:'환도상어',top:'#4f5a86',dk:'#333b5f',belly:'#f0f2f8',sh:'#c0c6da',th:25,bh:24,fx:42,eye:[38,-7],teeth:1,gill:1,whip:1},
+  gobli:{name:'마귀상어',top:'#f0b0ae',dk:'#c07f80',belly:'#ffe6e2',sh:'#f0c6c2',th:20,bh:22,fx:30,eye:[34,-7],teeth:2,gill:1,spear:1},
+  baski:{name:'돌묵상어',top:'#6f7568',dk:'#4b5046',belly:'#c4c9bc',sh:'#a0a698',th:30,bh:34,fx:46,eye:[42,-8],gill:1},
+  leops:{name:'표범상어',top:'#d9c49a',dk:'#6f5c3a',belly:'#fff8ea',sh:'#e0d3b4',th:22,bh:21,fx:42,eye:[38,-7],gill:1,dots:1},
+  sturg:{name:'철갑상어',top:'#6f7a7f',dk:'#495257',belly:'#e8ebea',sh:'#bcc3c2',th:18,bh:18,fx:24,eye:[34,-5],dor:'ridge'},
+  helic:{name:'헬리코프리온',top:'#5f8a7a',dk:'#3b5f52',belly:'#eef3e6',sh:'#c0cdb8',th:27,bh:27,fx:42,eye:[38,-8],teeth:2,gill:1,saw2:1},
+  lseal:{name:'표범물범',top:'#6f7880',dk:'#474f56',belly:'#eef1f3',sh:'#c0c7cc',th:24,bh:24,fx:44,eye:[42,-7],teeth:1,tail:'fan',dor:'none',dots:1},
+  harps:{name:'하프물범',top:'#ffffff',dk:'#b4c0ca',belly:'#ffffff',sh:'#dfe7ec',th:29,bh:29,fx:62,eye:[42,-7],tail:'fan',dor:'none'},
+  octo:{name:'대왕문어',art:'octo',r:46,up:1,mouth:[.13,.18,.24]},
+  polar:{name:'북극곰',art:'polar',r:50,up:1,foot:.97,mouth:[1.5,-.27,.15]}
+};
+const SK=(name,top,dk,x)=>({name,top,dk,belly:'#f4f8fa',sh:'#c8d6de',th:25,bh:25,fx:40,eye:[38,-7],teeth:1,gill:1,...x});
+const WK=(name,top,dk,x)=>({name,top,dk,belly:'#e6eef4',sh:'#b4c6d4',th:40,bh:40,fx:54,eye:[22,0],tail:'fluke',dor:'small',big:1,...x});
+const DK=(name,top,dk,x)=>({name,top,dk,belly:'#f3fafd',sh:'#c3dcea',th:28,bh:24,fx:46,eye:[34,-6],tail:'fluke',dor:'shark',...x});
+const RK=(name,top,dk,x)=>({name,top,dk,belly:'#e8eef0',sh:'#b4c4cc',th:24,bh:23,fx:20,eye:[25,-12],teeth:2,tail:'long',dor:'none',fin2:1,cat:15,...x});
+const CK=(name,top,dk,x)=>({name,top,dk,belly:'#e8dcb4',sh:'#c4b88a',th:17,bh:18,fx:10,eye:[20,-15],teeth:2,tail:'croc',dor:'ridge',legs:1,cat:13,...x});
+const PK=(name,top,dk,belly,sh,x)=>({name,top,dk,belly,sh,th:25,bh:28,fx:54,eye:[42,-8],tail:'fan',dor:'none',...x});
+Object.assign(KIND,{
+  nurse:SK('수염상어','#b08a5a','#7a5c34',{th:22,bh:24}),zebra2:SK('얼룩말상어','#e8d9a8','#5a4a2a',{dots:1,teeth:0}),black:SK('흑기흉상어','#8a8f96','#23262b'),whtip:SK('백기흉상어','#8a7f70','#5a5044'),
+  greenl:SK('그린란드상어','#6a6f6a','#454a45',{th:30,bh:30,fx:56}),megam:SK('메가마우스상어','#4a4f5a','#2c3038',{th:34,bh:34,fx:62,teeth:0}),cookie:SK('쿠키커터상어','#7a5a44','#4a3426',{teeth:2}),
+  port:SK('괭이상어','#c4a878','#6a5434',{dots:1,th:28,fx:54}),angel2:SK('전자리상어','#b09a7a','#75644a',{th:16,bh:16,dots:1}),frill:SK('주름상어','#6a5a50','#3f342c',{th:16,bh:16,tail:'eel',dor:'none',teeth:2}),
+  sawf:SK('톱가오리','#9a8a6a','#625636',{th:18,bh:16,sawn:1}),
+  finw:WK('참고래','#5a6570','#3a434c'),seiw:WK('보리고래','#4f5f70','#33404e'),rightw:WK('긴수염고래','#2c3038','#1a1d22',{th:46,bh:44,fx:70,dor:'none'}),
+  basil2:WK('바실로사우루스','#7a8a8f','#4f5c60',{th:24,bh:22,fx:30,big:0,teeth:2,eye:[30,-8],dor:'ridge'}),livya:WK('리비아탄','#5a5560','#38343c',{th:38,bh:28,fx:84,big:0,teeth:2,eye:[20,0]}),
+  cuvier:DK('부리고래','#8a7a6a','#5a4e42',{beak:1,dor:'small'}),commer:DK('커머슨돌고래','#23262b','#111316',{belly:'#ffffff',sh:'#e3e8ec'}),spinn:DK('스피너돌고래','#6a7a8a','#434f5c',{beak:1}),
+  risso:DK('큰코돌고래','#a8b0b8','#737b84',{fx:70,th:30}),irraw:DK('이라와디돌고래','#8a9aa8','#5c6a78',{fx:72,th:30,dor:'small'}),rivd:DK('양쯔강돌고래','#a8b4c0','#73808c',{beak:1,dor:'small'}),vaquit:DK('바키타','#9aa0a8','#6a7078',{fx:66}),
+  furse:PK('물개','#5a4a40','#3a2e26','#8a7566','#6f5c50'),stell:PK('큰바다사자','#c49a6a','#8a683f','#e8c9a0','#d0ac80',{th:28,bh:30}),nfurs:PK('북방물개','#6a5a52','#453a34','#9a8878','#7f6e60',{cat:12}),
+  plio:RK('플리오사우루스','#4a5a4a','#2c382c',{th:27,bh:25}),notho:RK('노토사우루스','#8a9a6a','#5a683f',{th:18,bh:18}),dakos:RK('다코사우루스','#6a7a8f','#434f5f',{tail:'shark'}),
+  shoni:{name:'쇼니사우루스',top:'#5a6a7f',dk:'#38445a',belly:'#e6eef2',sh:'#b8c8d0',th:32,bh:30,fx:40,eye:[36,-6],cat:15},ophth:{name:'옵탈모사우루스',top:'#3f5f6a',dk:'#263c44',belly:'#eaf3ef',sh:'#bcd0cc',th:27,bh:25,fx:34,eye:[35,-6],teeth:1,cat:15},
+  sarco:CK('사르코수쿠스','#7a6a4a','#4f4430'),dsuch:CK('데이노수쿠스','#4f5f4a','#333f30',{fx:16}),
+  oarf:{name:'산갈치',top:'#dfe8f0',dk:'#e8503a',belly:'#ffffff',sh:'#c4d0da',th:15,bh:14,fx:44,eye:[42,-5],tail:'eel',dor:'ridge',cat:2},
+  gulper:{name:'풍선장어',top:'#2a2a33',dk:'#15151b',belly:'#3a3a46',sh:'#2f2f3a',th:26,bh:30,fx:60,eye:[50,-8],tail:'eel',dor:'none',cat:2}
+});
+// 모든 동물을 고를 수 있게 등록. cat: 메뉴 분류, fit/oy: 미리보기 크기와 높이
+const TABS=['인기','바다','물고기','하늘','곤충','농장','숲','사바나','사막','정글','늪지','산','툰드라','육식 공룡','초식 공룡','익룡·바다'],LT={5:5,0:6,6:7,1:8,7:9,2:10,8:11,4:12};
+const BUGS=['bfly','bee','dfly','beetle','spider','centi'],FISHK='anchovy,tang,clown,butter,puffer,salmon,tuna,barra,gold,sun,angler,horse,sword,mrlin,sailf'.split(',');
+const tabOf=(k,q)=>q.tab||(q.bug||BUGS.includes(q.art)||k==='scorp'?4:q.bi===3?(q.sky?15:q.art==='trex'?13:14):q.sky||q.float?3:q.bi!=null?LT[q.bi]:q.art==='fishy'||FISHK.includes(k)?2:1);
+const STARS='white,hammer,whale,orca,mosa,croc,narwhal,eel,squid,dolphin,mega,octo,polar,trex,trice,brach,lion,tigr,bear,eleph,giraf,panda,eagle,ptera,rabbit,pengu,kitty,puppy,tylo,bbear,gwolf,kanga,wtigr'.split(',');
+for(const k in KIND)KIND[k].cat=KIND[k].cat||(k==='polar'?12:k==='mosa'||k==='plesi'?15:/^(eel|ribbon|piranha|dunk|moray|eleel|conge|sturg)$/.test(k)?2:1);
+for(const k in T){
+  const q=T[k];if(q.hk||KIND[k])continue;
+  const A=q.an,B=q.bd,tr=q.art==='trex',lo=q.art==='lizard'||q.art==='snake',R=tr||A&&A.n[1]<-1.1?40:lo?38:A?50:B?44:q.art==='meer'||q.art==='pengu'||q.art==='egg'||q.art==='kanga'?42:q.art==='centi'||q.art==='plesi'?38:q.art==='bat'||q.art==='beetle'||q.art==='spider'||q.art==='jelly2'||q.art==='urchin'||q.art==='clam'||q.art==='anemo'?40:52;
+  const up=A?Math.max(A.b+.15,-A.n[1]+A.hs*(A.horn==='antler'?2.8:A.horn==='long'?3.3:A.ear==='huge'||A.ear==='long'?2.5:1.7)):B?Math.max(q.sky?1.9:.6,B.n?-B.n[1]+.5:.7):tr?1.35:lo?.75:1,dn=q.foot||(q.sky||lo?.55:k==='jelly'||q.art==='jelly2'?2:1.1);
+  const fit=Math.min(1.1,106/(R*(up+dn)),168/(R*(A&&A.tail==='thick'?3.7:A||B||tr||lo?3.4:2.9)));
+  KIND[k]={fly:q.sky||q.float||k==='goose',name:q.name||(k==='gold'?'황금 물고기':'갈매기'),t:k,r:R,up:q.up,foot:q.foot,fit,oy:60+(up-dn)/2*R*fit,cat:tabOf(k,q),
+    mouth:A&&!A.long?[A.n[0]+A.hs*.95,A.n[1]+A.hs*.62,A.hs*.3]:null};
+}
+// 단계와 크기에 한도가 없음. BIG단계까지는 몸이 화면 절반쯤으로 커지고,
+// 그 뒤로는 몸이 계속 커지는 만큼 카메라가 물러나 세상이 점점 작아 보임
+const BIG=30,need=i=>i<BIG?Math.round(9*i**2.55):Math.round(9*(BIG-1)**2.55+4200*(i-BIG+1)+900*(i-BIG+1)**2);
+const zoom=l=>{const q=Math.sqrt(W*H)/(695+(Math.min(l,BIG)-1)*11);return l<=BIG?q:Math.max(W/4600,H/4000,q*.957**(l-BIG))};
+const sizeAt=l=>{
+  const px=Math.min(.5*Math.max(W,H),.8*Math.min(W,H)),end=px/143/zoom(BIG);
+  if(l<=BIG)return .62*(end/.62)**((l-1)/(BIG-1));
+  const top=Math.max(px,Math.min(.72*Math.max(W,H),.95*W,1.15*H));
+  return(px+(top-px)*(1-Math.exp(-(l-BIG)/35)))/143/zoom(l);
+};
+// 보이는 몸집 배율: 한도 없이 커짐. 코끝을 제자리에 두고 뒤쪽으로 자라 화면을 넘침
+const growAt=l=>l<=BIG?1:1+.06*(l-BIG);
+const front=()=>{const K=KIND[s.kind]||{},q=K.t&&T[K.t];if(!q)return K.art?[(K.mouth?K.mouth[0]+.25:1.2)*K.r,(K.mouth?K.mouth[1]:0)*K.r]:[64,0];
+  if(q.an)return[(q.an.n[0]+q.an.hs*1.6)*K.r,(q.an.n[1]+q.an.hs*.3)*K.r];if(q.bd){const n=q.bd.n||[.95,-.28];return[(n[0]+.3+q.bd.bl)*K.r,n[1]*K.r]}
+  return q.art==='trex'?[1.65*K.r,-.8*K.r]:[1.25*K.r,0]};
+const under=K=>K.foot?K.foot*K.r:K.big?36:K.art==='octo'?60:30; // 몸 중심에서 발바닥(배)까지
+const at=n=>s.g>1.2?[cam.x,cam.y-(n-40)*.003*H/cam.k]:[s.x,s.y-n*s.z]; // 글자 띄울 자리
+const meters=l=>{const m=.8*1.13**(l-1);return m<10?m.toFixed(1)+'m':m<1000?Math.round(m)+'m':m<1e7?(m/1000).toFixed(m<1e4?1:0)+'km':Math.round(m/1e7).toLocaleString()+'만 km'};
+let qual=0,slow=0,turns=0,W,H,dpr,state='menu',t=0,last=0,fish=[],bits=[],texts=[],shake=0,cam={x:WW/2,y:500,k:1};
+let s,best=0,mute=false,kind='white';
+try{best=+localStorage.getItem('shark-best')||0;mute=localStorage.getItem('shark-mute')==='1'}catch(e){}
+const fresh=()=>({x:WW/2,y:480,vx:60,vy:0,a:0,kind,score:0,xp:0,lv:1,z:.62,g:1,combo:0,ct:0,mouth:0,fever:0,stars:0,time:0,ate:0,air:false});
+s=fresh();
+
+/* 소리 */
+let ac,lastBeep=0;
+function beep(f,f2,d,type='sine',v=.12){
+  if(mute||!ac)return;
+  if(d<.15){if(ac.currentTime-lastBeep<.07)return;lastBeep=ac.currentTime} // 한꺼번에 많이 먹어도 소리는 띄엄띄엄
+  const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
+  o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);
+  g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
+  o.connect(g).connect(ac.destination);o.start();o.stop(n+d);
+}
+const audio=()=>{try{ac=ac||new AudioContext();ac.resume().catch(()=>{})}catch(e){}};
+
+/* 물고기 */
+function place(q){
+  const lf=s.x<WW/2;
+  if(q.bi!=null){const me=-inland(s.x),a=POS[q.bi]*BW+rnd(80,BW-80),b=POS[q.bi]*BW+rnd(80,BW-80),d=Math.abs(a-me)>Math.abs(b-me)?a:b,x=lf?-d:WW+d;return[x,q.sky?rnd(flies()?CEIL+60:-250,-110):ground(x)-q.foot*q.r]}
+  if(q.sky){const fl=flies(),e=fl?2200:3200;return[clamp(s.x+rnd(-e,e),80-LAND,WW+LAND-80),rnd(fl?CEIL+60:-250,-95)]}
+  const x=rnd(q.floor?950:440,WW-(q.floor?950:440));
+  if(q.float)return[x,-q.r*.2];if(q.floor)return[x,WH-46];
+  const b=ground(x)-120;return[x,q.deep?rnd(b*.55,b):rnd(Math.min(120,b),b)];
+}
+function spawn(type,any){
+  const q=T[type];let x,y,i=0;
+  do{[x,y]=place(q)}while(i++<30&&Math.hypot(x-(any?s.x:cam.x),y-(any?s.y:cam.y))<(any?300:Math.max(W,H)/cam.k*.6+q.r));
+  const n=type==='anchovy'?6:1,dir=Math.random()<.5?0:Math.PI;
+  for(let j=0;j<n;j++)fish.push({t:type,x:x+(j?rnd(-60,60):0),y:y+(j?rnd(-35,35):0),a:dir+(q.up?0:rnd(-.3,.3)),want:dir,p:rnd(0,9),turn:rnd(1,4)});
+}
+const CEIL=-950,flies=()=>!!(KIND[s.kind]||{}).fly;
+const own=k=>k===s.kind||T[k].hk===s.kind;
+function stock(any){
+  // 반대쪽 육지 동물과 멀어진 새는 치우고, 지금 있는 쪽을 채움
+  const lf=s.x<WW/2;fish=fish.filter(f=>{const q=T[f.t];return q.bi!=null?(f.x<WW/2)===lf:!q.sky||Math.abs(f.x-s.x)<4500});
+  const n={};for(const f of fish)n[f.t]=(n[f.t]||0)+1;
+  const sum={},grp=q=>q.bi!=null?q.bi:q.sky||q.float?'sky':'sea',QS=[1,.75,.55][qual],CAP={sea:720*QS,sky:(flies()?230:130)*QS};
+  const open=[];for(const k in T){const q=T[k];if(q.lv>s.lv||!q.n||own(k))continue;open.push(k);const g=grp(q);sum[g]=(sum[g]||0)+q.n}
+  for(const k of open){
+    const q=T[k],g=grp(q),goal=Math.floor(q.n*Math.min(1,(CAP[g]||150*QS)/sum[g])+(q.ph+(s.time/25|0)*.381)%1);
+    for(let i=n[k]||0;i<goal;i+=k==='anchovy'?6:1)spawn(k,any);
+  }
+}
+// 새 동물은 화면 바로 바깥에서 헤엄쳐 들어옴
+function intro(k){
+  const q=T[k],hw=W/2/cam.k+q.r+30;if(q.bi!=null||q.floor||inland(s.x)<500)return;
+  for(let i=0;i<Math.min(4,q.n);i++){
+    let g=i%2?1:-1;if(inland(s.x+g*hw)<450)g=-g;
+    const x=clamp(s.x+g*(hw+i*30),450,WW-450),d=g>0?Math.PI:0;
+    fish.push({t:k,x,y:q.sky?rnd(-230,-100):q.float?-q.r*.2:clamp(s.y+(i-1.5)*(q.r*1.6+30),60,ground(x)-120),a:d,want:d,p:rnd(0,9),turn:5});
+  }
+}
+// 시작하자마자 먹을 멸치 떼
+function school(){
+  if(flies()){const a=['bfly','bee','sparr'].filter(k=>!own(k));for(let j=0;j<12;j++)fish.push({t:a[j%a.length],x:s.x+rnd(150,480),y:s.y+rnd(-140,110),a:0,want:0,p:rnd(0,9),turn:4});say(s.x,s.y-70,'위를 누르면 높이 날아요!','#fff',26);return}
+  for(let j=0;j<14;j++)fish.push({t:'anchovy',x:s.x+rnd(150,420),y:s.y+rnd(-60,60),a:0,want:0,p:rnd(0,9),turn:3})}
+const can=f=>s.fever>0||s.lv>=T[f.t].lv;
+function burst(x,y,col,n,sp=140){n=Math.min(n,170-bits.length);for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.2,1)*sp;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:rnd(2,6)*Math.max(1,.5/cam.k),l:1,col})}}
+const say=(x,y,m,col='#fff',z=22)=>texts.push({x,y,m,col,z,l:1});
+
+/* 입력 */
+const keys={};let head=null;
+function aim(x,y){ // 캐릭터에서 누른 곳까지의 방향. 거의 수평이면 똑바로, 캐릭터 한가운데면 멈춤
+  const dx=x-(s.g>1.2?W/2:W/2+(s.x-cam.x)*cam.k),dy=y-(s.g>1.2?H/2:H/2+(s.y-cam.y)*cam.k),q=Math.hypot(dx,dy);
+  if(q<26)return null;
+  return Math.abs(dy)<Math.abs(dx)*.42?[Math.sign(dx),0]:[dx/q,dy/q];
+}
+let stick=null,mouse=null;
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'){mouse={x:e.clientX,y:e.clientY};return}
+  stick={id:e.pointerId,ox:e.clientX,oy:e.clientY,x:e.clientX,y:e.clientY};head=aim(e.clientX,e.clientY);
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='mouse'){mouse={x:e.clientX,y:e.clientY};return}
+  if(stick&&stick.id===e.pointerId){
+    stick.x=e.clientX;stick.y=e.clientY;
+    if(Math.hypot(stick.x-stick.ox,stick.y-stick.oy)>10){stick.ox=stick.x;stick.oy=stick.y;head=aim(stick.x,stick.y)||head}
+  }
+});
+const up=e=>{if(stick&&stick.id===e.pointerId)stick=null};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{
+  if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')pause();else if(state==='pause')resume();return}
+  keys[e.code]=true;
+  if(/^Arrow/.test(e.code)){e.preventDefault();mouse=head=null}
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+function steer(){
+  let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),y=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
+  if(x||y){const d=Math.hypot(x,y);return[x/d,y/d]}
+  if(head){
+    // 손을 뗀 뒤 수면, 바닥, 육지에 닿으면 수평으로 계속 감
+    if(!stick&&head[1]&&(flies()?(head[1]<0&&s.y<CEIL+20)||(head[1]>0&&s.gr):inland(s.x)<60||(head[1]<0&&s.y<70)||(head[1]>0&&s.gr)))head=[Math.abs(head[0])>.25?Math.sign(head[0]):Math.sign(Math.cos(s.a))||1,0];
+    return head;
+  }
+  if(mouse){x=mouse.x-(s.g>1.2?W/2:W/2+(s.x-cam.x)*cam.k);y=mouse.y-(H/2+(s.y-cam.y)*cam.k);const d=Math.hypot(x,y);return d<30?null:[x/d*Math.min(1,d/120),y/d*Math.min(1,d/120)]}
+  return null;
+}
+
+/* 진행 */
+function step(dt){
+  t+=dt;const play=state==='play',z=s.z+=(sizeAt(s.lv)-s.z)*Math.min(1,dt*3);s.g=(s.g||1)+(growAt(s.lv)-(s.g||1))*Math.min(1,dt*3);const Z=z*s.g;
+  if(play||state==='menu'){
+    let d=play?steer():[Math.cos(t*.35),Math.sin(t*.7)*.35];
+    s.time+=dt;
+        // 가까운 먹이로 자동 돌진. 반대쪽으로 끌면 아이의 조종이 우선
+    const onLand=inland(s.x)<60;let near1=null,nd=Math.min(d?190+70*Z:100+45*Z,Math.max(W,H)/cam.k*.8)*(s.fever>0?1.4:1);
+    if(play&&(!s.air||s.gr||flies()))for(const f of fish){
+      const q0=T[f.t];if(!can(f)||(q0.land?!onLand:q0.sky||q0.float?!onLand&&!flies()&&(s.y>260+60*Z||f.y<-(190+70*Z)):onLand))continue;
+      const x=f.x-s.x,y=f.y-s.y,q=Math.hypot(x,y)||1;
+      if(q<nd&&(!d||(x*d[0]+y*d[1])/q>.55)){nd=q;near1=[x/q,y/q]}
+    }
+    if(near1){const x=near1[0]+(d?d[0]*1.1:0),y=near1[1]+(d?d[1]*1.1:0),q=Math.hypot(x,y)||1;d=[x/q,y/q]}
+    if(near1&&bits.length<170&&Math.random()<.35)bits.push({x:s.x-Math.cos(s.a)*50*z,y:s.y-Math.sin(s.a)*50*z,vx:0,vy:-30,r:rnd(3,7),l:1,col:'#dff6ff'});
+    const sp=(play?250:90)*(near1?1.75:1)*(1+.13*(z-.6))*(s.fever>0?1.2:1);
+    const wasAir=s.air;s.air=s.y<0;
+    const soar=flies()&&s.air&&!(s.gr&&!(d&&d[1]<-.2));s.soar=soar;
+    if(soar){const g=1-Math.exp(-dt*(near1?8:d?4.5:1.8));s.vx+=((d?d[0]*sp:0)-s.vx)*g;s.vy+=((d?d[1]*sp:Math.sin(t*2)*14)-s.vy)*g}
+    else if(s.air&&s.gr){ // 육지: 통통 뛰며 걷고, 위쪽을 누르면 점프
+      const go=d&&Math.abs(d[0])>.15?Math.sign(d[0])*Math.max(.5,Math.abs(d[0])):0;
+      s.vx+=(go*sp-s.vx)*(1-Math.exp(-dt*7));
+      s.vy=d&&d[1]<-.55?-430*Math.sqrt(1+.3*Z):go?-95:0;
+    }else if(s.air){s.vy+=900*dt;if(d)s.vx+=(d[0]*sp-s.vx)*(1-Math.exp(-dt*1.5))}
+    else{const g=1-Math.exp(-dt*(near1?9:d?4.5:1.4));s.vx+=((d?d[0]*sp:0)-s.vx)*g;s.vy+=((d?d[1]*sp:0)-s.vy)*g}
+    if(s.air&&!wasAir&&s.vy<-60&&!onLand&&!flies())s.vy*=1.25;
+    if(wasAir!==s.air&&Math.abs(s.vy)>110&&ground(s.x)>20){burst(s.x,2,'#eafaff',16,190);beep(500,140,.2,'triangle',.07)}
+    s.x+=s.vx*dt;s.y+=s.vy*dt;
+    // 툰드라 끝은 반대쪽 툰드라와 이어짐: 보이는 것 전체를 함께 옮겨 끊김이 없음
+    const wr=s.x<-LAND?ALL:s.x>WW+LAND?-ALL:0;
+    if(wr){fish=fish.filter(f=>Math.abs(f.x-s.x)<4000);for(const a of[fish,bits,texts])for(const f of a)f.x+=wr;s.x+=wr;cam.x+=wr;turns-=Math.sign(wr)}
+    if(s.y<CEIL){s.y=CEIL;if(s.vy<0)s.vy=0}
+    const K0=KIND[s.kind]||{},fl=ground(s.x)-under(K0)*Z-2;s.gr=s.y>=fl-1;if(s.y>fl){s.y=fl;if(s.vy>0)s.vy=0}
+    if(Math.hypot(s.vx,s.vy)>14){let q=(onLand&&!soar?Math.atan2(clamp(s.vy*.4,-90,60),(Math.abs(s.vx)<20?Math.sign(Math.cos(s.a))||1:Math.sign(s.vx))*Math.max(120,Math.abs(s.vx))):Math.atan2(s.vy,s.vx))-s.a;q=Math.atan2(Math.sin(q),Math.cos(q));s.a+=q*(1-Math.exp(-dt*9))}
+    s.fever-=dt;s.ct-=dt;if(s.ct<=0)s.combo=0;
+  }
+  if(state==='pause')return;
+  const zn=zone(s.x);if(play&&zn!==s.zn){s.zn=zn;if(zn>=0||s.time>2)say(...at(120),zn<0?'바다':ZONES[zn].name+'!','#ffd23f',38)}
+  // 입 위치: 서 있는 동물은 머리 쪽, 헤엄치는 동물은 진행 방향 앞
+  const[fax,fay]=front(),KP=KIND[s.kind]||{},dirx=Math.cos(s.a)<0?-1:1,mx=KP.up?s.x+dirx*fax*.85*Z:s.x+Math.cos(s.a)*44*Z,my=KP.up?s.y+fay*.85*Z:s.y+Math.sin(s.a)*44*Z;let near=false;
+  for(const f of [...fish]){
+    if(Math.abs(f.x-s.x)>Math.max(2600,W/cam.k*.65)+100*Z)continue;const k=T[f.t],dx=f.x-s.x,dy=f.y-s.y,ds=Math.hypot(dx,dy)||1,ok=can(f);let sp=k.sp;f.p+=dt;
+    if(k.land||k.sky||k.float){
+      f.turn-=dt;if(f.turn<0){f.turn=rnd(2,6);if(Math.random()<.35)f.want=f.want?0:Math.PI}
+      if(k.land&&ok&&play&&ds<130+60*z)sp=sp*1.2+10;
+      const lf=f.x<WW/2,e0=POS[k.bi]*BW+60,e1=(POS[k.bi]+1)*BW-60,L0=k.bi!=null?(lf?-e1:WW+e0):k.sky?60-LAND:330,R0=k.bi!=null?(lf?-e0:WW+e1):k.sky?WW+LAND-60:WW-330;
+      if(f.x<L0)f.want=0;if(f.x>R0)f.want=Math.PI;f.a=f.want;f.x+=(f.a?-sp:sp)*dt;
+      f.y=k.land?ground(f.x)-k.foot*k.r:k.float?-k.r*.2+Math.sin(f.p*2)*2:f.y+Math.sin(f.p*1.5)*10*dt;
+    }else if(f.t==='jelly'){f.y+=Math.sin(f.p*.8)*26*dt;f.x+=Math.cos(f.p*.3)*sp*dt}
+    else{
+      f.turn-=dt;if(f.turn<0){f.turn=rnd(2,5);f.want=(Math.cos(f.want)<0?Math.PI:0)+rnd(-.45,.45);if(Math.random()<.2)f.want+=Math.PI}
+      let w=f.want;
+      if(play){
+        if(ok&&ds<150+60*z){w=Math.atan2(dy,dx);sp=sp*1.2+15}
+      }
+      const lim=k.floor?920:400,bot=ground(f.x);
+      if(f.x<lim)w=f.want=0;if(f.x>WW-lim)w=f.want=Math.PI;
+      if(k.floor)w=Math.cos(w)<0?Math.PI:0;
+      else{if(f.y<50)w=Math.cos(w)<0?2.6:.5;if(f.y>bot-110)w=Math.cos(w)<0?-2.6:-.5}
+      let q=w-f.a;q=Math.atan2(Math.sin(q),Math.cos(q));f.a+=q*Math.min(1,dt*4);
+      f.x+=Math.cos(f.a)*sp*dt;f.y+=Math.sin(f.a)*sp*dt;
+      f.x=clamp(f.x,lim-40,WW-lim+40);f.y=k.floor?WH-46:clamp(f.y,26,ground(f.x)-60);
+    }
+    if(!play)continue;
+    let md=Math.hypot(f.x-mx,f.y-my);
+    if(ok&&k.land)md=Math.min(md,Math.max(0,Math.hypot(f.x-s.x,(f.y-s.y)*.6)-14*Z)); // 육지에서는 몸에 닿아도 꿀꺽
+    if(ok&&md<k.r+Math.min(95*Z,Math.max(W,H)/cam.k*.75)){const v=Math.min(md,420*dt*Math.max(1,Z/4));f.x-=(f.x-mx)/(md||1)*v;f.y-=(f.y-my)/(md||1)*v;md-=v}
+    if(ok&&md<k.r+80*Z)near=true;
+    if(ok&&md<k.r*.7+30*Z){
+      f.dead=true;s.combo++;s.ct=2.2;s.ate++;
+      const mul=Math.min(5,1+Math.floor(s.combo/5)),p=k.pts*mul;
+      s.score+=p;s.xp+=k.xp;s.mouth=0;
+      s.pend=(s.pend||0)+p;if(!(s.sayAt>t)){say(...at(62),'+'+big(s.pend),'#fff',22);s.pend=0;s.sayAt=t+.7}
+      burst(f.x,f.y,'#dff6ff',7,90);beep(260+Math.min(s.combo,20)*22,560+Math.min(s.combo,20)*30,.1,'square',.05);
+      if(f.t==='gold'){s.fever=7;say(...at(70),'왕 꿀꺽!','#ffd23f',32);beep(400,1300,.5,'triangle')}
+      if(s.xp>=need(s.lv)){s.lv++;say(...at(90),s.lv+'단계로 성장! '+meters(s.lv),'#ffd23f',34);s.sayAt=t+1.8;
+        const nk=Object.keys(T).filter(q=>T[q].name&&T[q].n&&T[q].lv===s.lv&&!own(q));nk.forEach(intro);const zn=zone(s.x),names=a=>a.slice(0,2).map(q=>T[q].name).join(', ')+(a.length>2?' 등 '+a.length+'종':''),sea=nk.filter(q=>T[q].bi==null),ld=nk.filter(q=>T[q].bi!=null),hr=ld.filter(q=>T[q].bi===zn);
+        [sea.length&&names(sea)+' 등장!',hr.length?names(hr)+' 등장!':ld.length&&'육지에 '+T[ld[ld.length-1]].name+(ld.length>1?' 등 '+ld.length+'종':'')+' 등장!'].filter(Boolean).forEach((m,i)=>say(at(90)[0],at(90)[1]+(34+i*30)/cam.k,m,'#fff',23));
+        burst(...at(0),'#ffd23f',22,240);beep(330,990,.45,'triangle')}
+    }else if(!ok&&ds<k.r+30*Z){
+      // 못 먹는 물고기는 살짝 밀려날 뿐, 다치지 않음
+      f.x+=dx/ds*160*dt;f.y+=dy/ds*160*dt;
+      if(!(f.msg>t)){f.msg=t+2;say(f.x,f.y-k.r-8,f.t==='jelly'||f.t==='puffer'?'간질간질!':'더 크면 먹자!','#fff',18);beep(300,420,.12,'sine',.05)}
+    }
+  }
+  if(state!=='play'&&state!=='menu')return;
+  s.mouth+=((near?1:0)-s.mouth)*Math.min(1,dt*12);
+  fish=fish.filter(f=>!f.dead);stock();
+}
+function fx(dt){
+  for(const b of bits){b.x+=b.vx*dt;b.y+=b.vy*dt;b.vx*=.97;b.vy=b.vy*.97-(b.y>0?20*dt:-500*dt);b.l-=dt*1.3}
+  for(const m of texts){m.y-=42*dt;m.l-=dt*.9}
+  bits=bits.filter(b=>b.l>0);texts=texts.filter(m=>m.l>0);shake*=.88;
+  const k=zoom(s.lv);cam.k+=(k-cam.k)*Math.min(1,dt*2);
+  const hw=W/2/cam.k,hh=H/2/cam.k,g=1-Math.exp(-dt*6);
+  // 거대해지면 얼굴이 화면에 오도록 카메라를 앞으로, 발과 땅은 되도록 함께 보이게
+  const Z=s.z*(s.g||1),[ax,ay]=front(),dir=Math.cos(s.a)<0?-1:1,gb=clamp(((s.g||1)-1)*1.5,0,1);
+  const lead=dir*Math.max(0,ax*Z-.2*W/cam.k)*gb,tx=s.x+s.vx*.25*(1-gb*.6)+lead,ln=clamp((420-inland(s.x))/420,0,1);
+  const lo=Math.min(hh-290,WH/2),hi=Math.max(WH-hh,WH/2),sea=hh>1240?Math.min(WH/2,WH-hh*.8):clamp(s.y+s.vy*.12,lo,hi),up=flies(),gy=Math.max(0,1-(ground(s.x)-s.y)/500),ty=up?Math.min(s.y+s.vy*.12-hh*.34*ln*gy,Math.max(WH-hh,WH/2)):sea+(s.y-hh*.34-sea)*ln;
+  const my=s.y+ay*Z,D=Math.max(0,ground(s.x)-my),fm=clamp(.88-D/(2*hh),.3,.6),ty2=ty+(my+(.5-fm)*2*hh-ty)*gb;
+  cam.x+=(tx-cam.x)*g;cam.y+=(ty2-cam.y)*g;
+}
+
+/* 그리기 */
+const P=(col,f)=>{c.fillStyle=col;c.beginPath();f();c.fill()};
+const ell=(x,y,a,b,r=0)=>c.ellipse(x,y,a,b,r,0,TAU);
+function shark(){
+  const Z=s.z*(s.g||1),K=KIND[s.kind]||{};
+  if(s.gr&&s.y<60)P('#0000001c',()=>ell(s.x,ground(s.x)+3,62*Z,7*Z));
+  c.save();c.translate(s.x,s.y);
+  if(s.fever>0)P(s.fever<1.5&&Math.sin(t*20)>0?'#ffd23f18':'#ffd23f38',()=>ell(0,0,88*Z,64*Z));
+  const g=Math.cos(s.a)<0?-1:1,tilt=Math.atan2(Math.sin(s.a),Math.abs(Math.cos(s.a)))*(K.up?.5:1)/(s.g||1)**1.5;c.scale(g*Z,Z);c.rotate(tilt);
+  airborne=!!s.soar;hunter(s.kind,s.mouth,Math.sin(t*(6+Math.hypot(s.vx,s.vy)/45))*7,t);airborne=false;c.restore();
+}
+function hunter(id,m,w,p){
+  const K=KIND[id]||KIND.white;
+  if(K.t){const q=T[K.t],z=K.r/q.r;c.save();c.scale(z,z);inMenu=true;drawFish({t:K.t,x:0,y:0,a:0,p});inMenu=false;c.restore();
+    if(K.mouth&&m>.1){const[a,b,e]=K.mouth;P('#8d1f35',()=>ell(a*K.r,b*K.r,e*K.r*(.6+m*.5),e*K.r*m*1.2))}return}
+  const{top,dk,th,bh,fx,big}=K,tail=K.tail||'shark',dor=K.dor||'shark';
+  if(K.art){
+    c.save();if(K.back)c.scale(-1,1);ART[K.art](K.r,w,p*(1+m));
+    if(K.mouth&&m>.1){const[a,b,q]=K.mouth;P('#8d1f35',()=>ell(a*K.r,b*K.r,q*K.r*(.6+m*.5),q*K.r*m*1.3));P('#ff8fa0',()=>ell(a*K.r,(b+q*m*.6)*K.r,q*K.r*.4,q*K.r*m*.45))}
+    c.restore();return;
+  }
+  // 꼬리
+  if(tail==='fluke')P(dk,()=>{c.moveTo(-40,-6);c.quadraticCurveTo(-58,-4+w,-66,w);c.quadraticCurveTo(-78,-22+w,-92,-20+w);c.quadraticCurveTo(-88,-4+w,-80,2+w);c.quadraticCurveTo(-88,14+w,-86,24+w);c.quadraticCurveTo(-70,20+w,-62,8+w);c.lineTo(-40,8)});
+  else if(tail==='long')P(dk,()=>{c.moveTo(-36,-8);c.quadraticCurveTo(-66,-6+w,-88,-24+w*1.6);c.quadraticCurveTo(-86,-4+w,-96,8+w*1.6);c.quadraticCurveTo(-66,14+w,-36,9)});
+  else if(tail==='fan')P(dk,()=>{c.moveTo(-40,-6);c.quadraticCurveTo(-60,-8+w,-80,-26+w);c.quadraticCurveTo(-70,w,-80,24+w);c.quadraticCurveTo(-60,10+w,-40,8)});
+  else if(tail==='croc'||tail==='eel'){
+    const el=tail==='eel',len=el?88:62,pt=[];
+    for(let i=0;i<=12;i++){const u=i/12;pt.push([-34-u*len,Math.sin(u*(el?6:3)-p*5)*u*(el?13:9),(el?14:13)*(1-u*.93)])}
+    P(el?top:dk,()=>{pt.forEach(q=>c.lineTo(q[0],q[1]-q[2]));pt.reverse().forEach(q=>c.lineTo(q[0],q[1]+q[2]*.9))});
+    if(!el)for(const q of pt)P(dk,()=>{c.moveTo(q[0]+5,q[1]-q[2]+1);c.lineTo(q[0]-2,q[1]-q[2]-7);c.lineTo(q[0]-5,q[1]-q[2]+1)});
+  }else P(dk,()=>{c.moveTo(-42,-5);c.quadraticCurveTo(-62,-12+w,-80,-32+w);c.quadraticCurveTo(-72,-6+w,-66,w);c.quadraticCurveTo(-68,10+w,-74,22+w);c.quadraticCurveTo(-56,12+w,-42,6)});
+  // 등
+  if(dor==='small')P(dk,()=>{c.moveTo(-34,-th*.4);c.quadraticCurveTo(-34,-th*.7,-44,-th*.78);c.quadraticCurveTo(-24,-th*.95,-8,-th*.6)});
+  else if(dor==='ridge')for(let i=0;i<7;i++)P(dk,()=>{const x=12-i*9;c.moveTo(x,-th*.6);c.lineTo(x-7,-th*.6-11+Math.abs(i-2));c.lineTo(x-10,-th*.55)});
+  else if(dor==='tall')P(dk,()=>{c.moveTo(-16,-20);c.quadraticCurveTo(-14,-46,-22,-58);c.quadraticCurveTo(4,-48,12,-22)});
+  else if(dor==='shark'){const o=(th-26)*.6;P(dk,()=>{c.moveTo(-14,-17-o);c.quadraticCurveTo(-12,-40-o,-26,-46-o);c.quadraticCurveTo(4,-42-o,18,-18-o)});P(dk,()=>{c.moveTo(-36,8);c.lineTo(-46,20);c.lineTo(-24,12)})}
+  // 코앞 장식
+  if(id==='narwhal'){line('#fff3cf',6,()=>{c.moveTo(56,-10);c.lineTo(112,-22)});line('#cdb37c',2,()=>{for(let i=0;i<6;i++){c.moveTo(66+i*8,-15-i*1.7);c.lineTo(69+i*8,-9.5-i*1.7)}})}
+  if(id==='saw'||K.sawn){line(dk,9,()=>{c.moveTo(56,-4);c.lineTo(108,-6)});P('#fff',()=>{for(let i=0;i<6;i++)for(const g of[-1,1]){const x=66+i*7.5;c.moveTo(x,-5+g*4);c.lineTo(x+3,-5+g*10);c.lineTo(x+5,-5+g*4)}})}
+  if(K.spear)P(top,()=>{c.moveTo(52,-12);c.lineTo(98,-13);c.lineTo(56,-2)});if(K.whip)line(dk,9,()=>{c.moveTo(-72,-22+w);c.quadraticCurveTo(-120,-44+w,-150,-14+w*2)});
+  if(id==='dolphin'||K.beak)line(top,9,()=>{c.moveTo(56,-3);c.lineTo(76,-2)});
+  const lx=56-m*9,ly=4+m*(big?28:22);
+  P(big?'#c2476b':'#8d1f35',()=>{c.moveTo(22,6);c.lineTo(60,0);c.lineTo(lx,ly);c.closePath()});
+  const body=()=>{c.moveTo(63,-5);c.bezierCurveTo(fx,-th,-4,-th-2,-52,-5+w*.3);c.lineTo(-52,6+w*.3);c.bezierCurveTo(-14,bh,big?36:20,bh+m*6,lx,ly);c.lineTo(28,7);c.lineTo(60,1);c.quadraticCurveTo(65,-2,63,-5)};
+  P(top,body);
+  c.save();c.beginPath();body();c.clip();
+  P(K.belly,()=>{c.moveTo(66,0);c.bezierCurveTo(30,big?10:4,0,big?12:2,-54,5);c.lineTo(-54,60);c.lineTo(70,60)});
+  P(K.sh,()=>{c.moveTo(60,big?44:30);c.bezierCurveTo(20,bh*.6,-14,bh*.72,-54,4);c.lineTo(-54,70);c.lineTo(60,70)});
+  if(big){c.strokeStyle='#8fb9de';c.lineWidth=2;for(let i=0;i<4;i++){c.beginPath();c.moveTo(56,14+i*7+m*12);c.quadraticCurveTo(20,16+i*6,-14,10+i*4);c.stroke()}}
+  if(id==='orca')P('#8a97a5',()=>ell(-18,-17,13,5,.1));
+  if(id==='mosa'||id==='croc'||K.legs||id==='tylo')for(let i=0;i<5;i++)P(dk,()=>ell(6-i*11,-7,3.2,4.5,.3));
+  if(id==='tiger')line(dk,4,()=>{for(let i=0;i<6;i++){c.moveTo(16-i*11,-26);c.lineTo(12-i*11,-3)}});
+  if(id==='wshark')for(let i=0;i<18;i++)P('#e4f3fb',()=>ell(30-(i%9)*9,-5-(i>8?9:0)-(i%2)*2,2.1,2.1));
+  if(id==='narwhal'||id==='seal'||K.dots)for(let i=0;i<14;i++)P(dk,()=>ell(24-(i*17)%70,-4-(i*7)%17,2.6,1.9));
+  if(id==='sperm')line(dk,2,()=>{for(let i=0;i<4;i++){c.moveTo(4-i*4,-6+i*5);c.lineTo(-44,-4+i*3)}});
+  if(id==='mega')line('#c9a596',2.5,()=>{for(let i=0;i<3;i++){c.moveTo(4-i*7,-19);c.lineTo(-4-i*7,-9)}});
+  if(id==='dunk')line(dk,3,()=>{c.moveTo(14,-34);c.quadraticCurveTo(4,0,14,34);c.moveTo(-8,-34);c.quadraticCurveTo(-18,0,-8,34);c.moveTo(14,-10);c.lineTo(-12,-8)});
+  if(id!=='orca'&&id!=='mosa'&&id!=='croc'&&id!=='beluga')P('#ffffff28',()=>ell(14,-th*.77,40,5,.05));
+  c.restore();
+  const tm=K.teeth>1?Math.max(m,.5):m;
+  if(K.teeth&&tm>.12){c.fillStyle='#fff';for(let i=0;i<4;i++){const x=36+i*6.5,y=7-(x-28)*.19;c.beginPath();c.moveTo(x-3,y);c.lineTo(x+3,y-1);c.lineTo(x+.5,y+7*tm);c.fill();
+    if(m>.12){const q=i/4+.2,X=28+(lx-28)*q,Y=7+(ly-7)*q;c.beginPath();c.moveTo(X-2.5,Y-1);c.lineTo(X+3,Y+1);c.lineTo(X+1,Y-6*tm);c.fill()}}}
+  if(K.saw2)P('#fff',()=>{for(let i=0;i<9;i++){const a=i/9*TAU+p*2;c.moveTo(lx-6,ly+2);c.lineTo(lx-6+Math.cos(a)*11,ly+2+Math.sin(a)*11);c.lineTo(lx-6+Math.cos(a+.4)*7,ly+2+Math.sin(a+.4)*7)}});
+  if(!K.teeth&&m<=.12)line(dk,1.8,()=>{c.moveTo(60,1);c.lineTo(28,7)});
+  if(K.gill)line(dk,2,()=>{for(let i=0;i<3;i++){c.moveTo(16-i*6,-7);c.quadraticCurveTo(12-i*6,0,16-i*6,7)}});
+  // 가슴 지느러미, 악어는 다리
+  const fin=x=>P(dk,()=>{c.moveTo(x,12);c.quadraticCurveTo(x-12,34+w*.6,x-28,38+w*.6);c.quadraticCurveTo(x-22,22,x-18,13)});
+  if(id==='croc'||K.legs)for(const x of[4,-30]){line(dk,8,()=>{c.moveTo(x,9);c.lineTo(x-7,20+w*.4);c.lineTo(x+1,25+w*.4)})}
+  else if(id==='eel')P(dk,()=>ell(8,8,8,4,2.5));
+  else{fin(big?6:12);if(K.fin2)fin(-24)}
+  if(big){c.strokeStyle='#dff6ff';c.lineWidth=4;for(const q of[-1,1]){c.beginPath();c.moveTo(12,-38);c.quadraticCurveTo(12+q*2,-54,12+q*13,-52+w*.3);c.stroke()}}
+  if(id==='seal'||id==='harps'||id==='lseal'){P('#2d363d',()=>ell(62,-5,4,3.2));line('#4c5963',1.3,()=>{for(let i=-1;i<2;i++){c.moveTo(54,0);c.lineTo(46,5+i*4)}})}
+  const ey=(x,y,r)=>{P('#fff',()=>ell(x,y,r,r));P('#10202c',()=>ell(x+r*.27,y+r*.1,r*.55,r*.55));P('#fff',()=>ell(x+r*.45,y-r*.15,r*.18,r*.18))};
+  if(id==='hammer'){P(dk,()=>ell(52,-16,11,25,-.12));P(top,()=>ell(54,-16,9,23,-.12));ey(52,-32,5.5);ey(57,0,5)}
+  else{if(id==='orca')P('#fff',()=>ell(27,-13,11,5.5,-.15));if(id==='croc'||K.legs)P(top,()=>ell(19,-13,9,8));ey(K.eye[0],K.eye[1],id==='piranha'?7.5:big?6:5.5)}
+}
+const eye=(x,y,r)=>{P('#fff',()=>ell(x,y,r,r));P('#10202c',()=>ell(x+r*.22,y+r*.05,r*.6,r*.6));if(r>2.4)P('#fff',()=>ell(x+r*.42,y-r*.2,r*.22,r*.22))};
+function simple(r,L,B,col,dark,belly,w){
+  P(dark,()=>{c.moveTo(-L*.75,0);c.quadraticCurveTo(-L*1.2,-B*.6+w,-L*1.45,-B+w);c.lineTo(-L*1.25,w);c.lineTo(-L*1.45,B+w);c.quadraticCurveTo(-L*1.2,B*.6+w,-L*.75,0)});
+  P(col,()=>ell(0,0,L,B));
+  c.save();c.beginPath();ell(0,0,L,B);c.clip();P(belly,()=>ell(0,B*.95,L*1.1,B*.75));c.restore();
+  P('#ffffff2e',()=>ell(L*.12,-B*.5,L*.5,B*.16));
+}
+const line=(col,z,f)=>{c.strokeStyle=col;c.lineWidth=z;c.lineCap='round';c.beginPath();f();c.stroke()};
+const clip=(L,B,f)=>{c.save();c.beginPath();ell(0,0,L,B);c.clip();f();c.restore()};
+const ART={
+  star(r,w,p){for(const[q,col]of[[1.15,'#d9632b'],[.95,'#ff8b3d']])P(col,()=>{for(let i=0;i<10;i++){const a=i/10*TAU-1.57,z=r*q*(i%2?.48:1);c.lineTo(Math.cos(a)*z,Math.sin(a)*z)}});for(let i=0;i<5;i++){const a=i/5*TAU-1.57;P('#ffc48a',()=>ell(Math.cos(a)*r*.52,Math.sin(a)*r*.52,2.4,2.4))}eye(-4,-1,3.6);eye(5,-1,3.6)},
+  nauti(r,w,p,C='#fff1dc',K='#c4552d',L='#ffb08a'){line(L,3.5,()=>{for(let i=0;i<5;i++){c.moveTo(r*.5,r*.2+i*3);c.quadraticCurveTo(r*1.1,r*.1+i*5,r*1.5,i*6-2+Math.sin(p*4+i)*4)}});P(C,()=>ell(-r*.1,-r*.1,r*.95,r*.95));c.save();c.beginPath();ell(-r*.1,-r*.1,r*.95,r*.95);c.clip();line(K,r*.2,()=>{for(let i=0;i<5;i++){const a=2.5+i*.62;c.moveTo(-r*.1+Math.cos(a)*r*.4,-r*.1+Math.sin(a)*r*.4);c.lineTo(-r*.1+Math.cos(a+.3)*r*1.1,-r*.1+Math.sin(a+.3)*r*1.1)}});c.restore();line(K,2.5,()=>c.arc(-r*.15,-r*.05,r*.24,0,4.6));eye(r*.62,r*.12,4.4)},
+  lobster(r,w,p,C='#e8433a',K='#a8231c',L='#ff6256'){const q=Math.sin(p*5)*3;line(K,2,()=>{c.moveTo(r*.8,-r*.2);c.quadraticCurveTo(r*1.5,-r*1.2,r*.7,-r*1.4+q);c.moveTo(r*.8,-r*.1);c.quadraticCurveTo(r*1.8,-r*.9,r*1.5,-r*1.4-q);for(let i=0;i<4;i++){c.moveTo(r*.35-i*8,r*.15);c.lineTo(r*.3-i*8+q*(i%2?1:-1),r*.7)}});
+    P(K,()=>{c.moveTo(-r*1.15,0);c.lineTo(-r*1.75,-r*.42);c.lineTo(-r*1.6,0);c.lineTo(-r*1.75,r*.42)});for(let i=3;i>=0;i--)P(i%2?K:C,()=>ell(-r*.35-i*r*.25,0,r*.26,r*(.38-i*.04)));P(C,()=>ell(r*.3,-r*.03,r*.62,r*.38));
+    line(C,6,()=>{c.moveTo(r*.6,r*.1);c.lineTo(r*1.05,r*.1)});P(L,()=>ell(r*1.35,q*.4,r*.4,r*.27));P('#7d1712',()=>{c.moveTo(r*1.78,-2+q*.4);c.lineTo(r*1.3,q*.4);c.lineTo(r*1.75,6+q*.4)});eye(r*.65,-r*.32,3.8)},
+  salmon(r,w){P('#7a4450',()=>{c.moveTo(r*.15,-r*.3);c.lineTo(-r*.15,-r*.68);c.lineTo(-r*.35,-r*.28)});simple(r,r*1.3,r*.42,'#f07f6e','#7a4450','#ffe3d6',w);for(let i=0;i<7;i++)P('#7a4450',()=>ell(r*.6-i*r*.24,-r*.22+(i%2)*3,2.1,2.1));eye(r*.95,-3,4)},
+  penguin(r,w,p){const q=Math.sin(p*7)*r*.3;P('#ff9d2e',()=>{c.moveTo(-r*.9,-r*.12);c.lineTo(-r*1.5,-r*.25+w*.3);c.lineTo(-r*1.4,r*.02);c.lineTo(-r*1.5,r*.3+w*.3);c.lineTo(-r*.9,r*.2)});P('#1d2a3a',()=>ell(-r*.1,0,r,r*.52));clip(r*1.0,r*.52,()=>P('#fff',()=>ell(-r*.05,r*.42,r*.95,r*.45)));
+    P('#1d2a3a',()=>ell(r*.82,-r*.1,r*.42,r*.38));P('#fff',()=>ell(r*.9,-r*.02,r*.27,r*.24));P('#ff9d2e',()=>{c.moveTo(r*1.12,-r*.16);c.lineTo(r*1.52,0);c.lineTo(r*1.12,r*.12)});P('#ffd23f',()=>ell(r*.52,r*.02,r*.1,r*.17));P('#2f4157',()=>{c.moveTo(r*.3,-r*.05);c.quadraticCurveTo(0,r*.5+q,-r*.5,r*.65+q);c.quadraticCurveTo(-r*.35,r*.2,-r*.1,-r*.02)});eye(r*.92,-r*.14,r*.1)},
+  plesi(r,w,p,C='#4c9ab8',K='#35708c'){const q=Math.sin(p*3)*r*.2,f=(x,g)=>P(K,()=>{c.moveTo(x*r,r*.15);c.quadraticCurveTo((x-.1)*r,r*.7+q*g,(x-.55)*r,r*.95+q*g);c.quadraticCurveTo((x-.45)*r,r*.4,(x-.35)*r,r*.15)});
+    P(C,()=>{c.moveTo(-r*.6,-r*.3);c.quadraticCurveTo(-r*1.2,-r*.05,-r*1.65,-r*.15+w);c.quadraticCurveTo(-r*1.2,r*.25,-r*.6,r*.3)});line(C,r*.3,()=>{c.moveTo(r*.4,-r*.05);c.bezierCurveTo(r*.9,0,r*.7,-r*.85,r*1.1,-r*.92)});
+    P(C,()=>ell(-r*.15,0,r*.85,r*.46));c.save();c.beginPath();ell(-r*.15,0,r*.85,r*.46);c.clip();P('#e6f3e4',()=>ell(-r*.1,r*.42,r*.85,r*.35));c.restore();for(let i=0;i<4;i++)P(K,()=>ell(r*.25-i*r*.26,-r*.24,r*.07,r*.05));f(.35,1);f(-.35,-1);P(C,()=>ell(r*1.2,-r*.92,r*.33,r*.2,.12));eye(r*1.17,-r*1,r*.09)},
+  shrimp(r,w,p,C='#ff9a80',K='#e8604c'){line(K,1.6,()=>{c.moveTo(r*.8,-r*.4);c.quadraticCurveTo(r*1.7,-r*1.2,r*.6,-r*1.5+w);c.moveTo(r*.8,-r*.3);c.quadraticCurveTo(r*1.9,-r*.7,r*1.5,-r*1.4+w);for(let i=0;i<4;i++){c.moveTo(r*.5-i*r*.35,r*.1);c.lineTo(r*.4-i*r*.35+w*.5,r*.75)}});
+    line(C,r*.75,()=>{c.moveTo(r*.7,-r*.25);c.quadraticCurveTo(-r*.5,-r*.7,-r,r*.5)});P(K,()=>{c.moveTo(-r*.8,r*.4);c.lineTo(-r*1.7,r*.7);c.lineTo(-r*1,r*1.3)});
+    line(K,1.6,()=>{c.moveTo(0,-r*.75);c.lineTo(-r*.1,r*.05);c.moveTo(-r*.55,-r*.55);c.lineTo(-r*.45,r*.2)});P('#10202c',()=>ell(r*.8,-r*.35,2,2))},
+  tang(r,w){P('#ffd23f',()=>{c.moveTo(-r*.8,0);c.lineTo(-r*1.6,-r*.7+w);c.lineTo(-r*1.35,w);c.lineTo(-r*1.6,r*.7+w)});P('#16309c',()=>ell(-1,0,r*1.05,r*.95));P('#2f6bff',()=>ell(0,0,r*1.1,r*.76));
+    clip(r*1.1,r*.76,()=>{P('#122257',()=>{c.moveTo(r*.5,-r*.5);c.quadraticCurveTo(-r*.4,-r*.9,-r*1.2,-r*.2);c.lineTo(-r*1.2,r*.25);c.quadraticCurveTo(-r*.3,r*.5,r*.15,-r*.1)});P('#2f6bff',()=>ell(-r*.35,-r*.12,r*.32,r*.2))});eye(r*.7,-3,3.4)},
+  butter(r,w){P('#f2a900',()=>{c.moveTo(-r*.7,0);c.lineTo(-r*1.35,-r*.55+w);c.lineTo(-r*1.35,r*.55+w)});P('#f2a900',()=>{c.moveTo(r*.3,-r*.7);c.quadraticCurveTo(-r*.6,-r*1.6,-r*.9,-r*.2);c.lineTo(-r*.9,r*.2);c.quadraticCurveTo(-r*.6,r*1.6,r*.3,r*.7)});
+    P('#ffe14a',()=>{c.moveTo(r*1.45,2);c.lineTo(r*.6,-r*.5);c.lineTo(r*.6,r*.5)});P('#ffe14a',()=>ell(0,0,r*.95,r*.95));clip(r*.95,r*.95,()=>{c.fillStyle='#fff';c.fillRect(-r*.5,-r,r*.35,r*2);c.fillStyle='#25303a';c.fillRect(r*.42,-r,r*.26,r*2);c.fillRect(-r*.85,-r,r*.2,r*2)});eye(r*.58,-4,3.8)},
+  horse(r,w){line('#f08a24',r*.3,()=>{c.moveTo(-r*.1,r*.3);c.bezierCurveTo(-r*.2,r*1.2,r*.7,r*1.5,r*.45,r*.95)});P('#ffcf6b',()=>{c.moveTo(-r*.45,-r*.2);c.quadraticCurveTo(-r*1.1,-r*.3+w,-r*.95,r*.35+w);c.lineTo(-r*.4,r*.3)});
+    P('#ff9f3a',()=>ell(0,0,r*.5,r*.68));P('#ffe0a3',()=>ell(r*.18,r*.05,r*.27,r*.5));P('#ff9f3a',()=>ell(r*.08,-r*.85,r*.42,r*.36));line('#ff9f3a',r*.24,()=>{c.moveTo(r*.3,-r*.8);c.lineTo(r*.9,-r*.65)});
+    P('#f08a24',()=>{c.moveTo(-r*.2,-r*1.1);c.lineTo(-r*.1,-r*1.55);c.lineTo(r*.08,-r*1.2);c.lineTo(r*.3,-r*1.5);c.lineTo(r*.3,-r*1.1)});eye(r*.16,-r*.9,3.8)},
+  crab(r,w,p,C='#ff6b4a',L='#ff9478',K='#c93a2b'){const q=Math.sin(p*9)*3;line(K,4,()=>{for(const g of[-1,1])for(let i=0;i<3;i++){c.moveTo(g*r*.5,r*.2);c.lineTo(g*(r*1.05+i*3),r*.05+i*6);c.lineTo(g*(r*1.15+i*2)+q*(i%2?1:-1),r*.75)}c.moveTo(-r*.7,-r*.1);c.lineTo(-r*1.2,-r*.6);c.moveTo(r*.7,-r*.1);c.lineTo(r*1.2,-r*.6)});
+    for(const g of[-1,1]){P(C,()=>ell(g*r*1.25,-r*.85+q*.5,r*.42,r*.36));P(K,()=>{c.moveTo(g*r*1.25,-r*.85+q*.5);c.lineTo(g*r*1.1,-r*1.35+q*.5);c.lineTo(g*r*1.5,-r*1.3+q*.5)})}
+    P(C,()=>ell(0,0,r,r*.62));P(L,()=>ell(-r*.2,-r*.22,r*.5,r*.2));line(K,3,()=>{c.moveTo(-6,-r*.5);c.lineTo(-6,-r*.85);c.moveTo(6,-r*.5);c.lineTo(6,-r*.85)});eye(-6,-r*.95,4);eye(6,-r*.95,4)},
+  squid(r,w,p,C='#ffb8d0',K='#e88bb0',L='#ffe0ea'){line(K,4,()=>{for(let i=-2;i<3;i++){c.moveTo(-r*.3,i*3.5);c.quadraticCurveTo(-r*.9,i*7+Math.sin(p*6+i)*6,-r*1.5,i*5+Math.sin(p*6+i)*5)}});
+    P(K,()=>{c.moveTo(r*1.5,0);c.lineTo(r*.75,-r*.75);c.lineTo(r*.6,0);c.lineTo(r*.75,r*.75)});P(C,()=>{c.moveTo(r*1.5,0);c.bezierCurveTo(r*.9,-r*.5,0,-r*.5,-r*.45,-r*.3);c.lineTo(-r*.45,r*.3);c.bezierCurveTo(0,r*.5,r*.9,r*.5,r*1.5,0)});
+    P(L,()=>ell(r*.5,-r*.14,r*.45,r*.09));eye(-r*.2,-3,5)},
+  octo(r,w,p,C='#a868e0',K='#8d4fc9',L='#c998f0'){for(let i=-3;i<4;i++)line(i%2?K:C,r*.24,()=>{c.moveTo(i*r*.2,r*.2);c.bezierCurveTo(i*r*.35+Math.sin(p*3+i)*6,r*.7,i*r*.3-Math.sin(p*3+i)*6,r*1,i*r*.45+Math.sin(p*3+i)*5,r*1.3)});
+    P(C,()=>ell(0,-r*.35,r*.75,r*.8));P(L,()=>ell(-r*.25,-r*.75,r*.25,r*.16,-.5));eye(-r*.12,-r*.12,6);eye(r*.38,-r*.12,6);line('#4a2a3a',2.5,()=>c.arc(r*.13,r*.1,5,.2,2.9))},
+  angler(r,w,p){line('#5b4634',3,()=>{c.moveTo(r*.2,-r*.7);c.quadraticCurveTo(r*.7,-r*1.7,r*1.3,-r*1.05)});P('#fff59a55',()=>ell(r*1.3,-r*.95,15+Math.sin(p*5)*3,15+Math.sin(p*5)*3));P('#fff27a',()=>ell(r*1.3,-r*.95,6,6));
+    simple(r,r*1.05,r*.85,'#7d5f46','#5b4634','#a58a6c',w);P('#4a1626',()=>{c.moveTo(r*.15,r*.1);c.quadraticCurveTo(r*.7,-r*.15,r*1.12,-r*.1);c.quadraticCurveTo(r*1.1,r*.65,r*.55,r*.6)});c.fillStyle='#fff';for(let i=0;i<4;i++){const x=r*.38+i*r*.18;c.beginPath();c.moveTo(x-3,-r*.02);c.lineTo(x+3,-r*.04);c.lineTo(x,r*.2);c.fill()}eye(r*.42,-r*.38,6)},
+  turtle(r,w,p,S='#8a5a2b',L='#b98145',C='#7ccf69'){const q=Math.sin(p*3)*r*.35;P(C,()=>{c.moveTo(r*.45,r*.1);c.quadraticCurveTo(r*.3,r*.9+q,-r*.25,r*1.15+q);c.quadraticCurveTo(-r*.15,r*.6,r*.05,r*.2)});P(C,()=>{c.moveTo(-r*.6,r*.1);c.lineTo(-r*1.25,r*.55-q*.5);c.lineTo(-r*.85,0)});
+    P(C,()=>ell(r*1.12,-r*.08,r*.34,r*.27));P('#f3e3a6',()=>ell(0,r*.12,r*.92,r*.36));P(S,()=>{c.moveTo(-r,r*.12);c.bezierCurveTo(-r*.8,-r*.85,r*.75,-r*.85,r*.95,r*.12)});
+    for(let i=-1;i<2;i++)P(L,()=>ell(i*r*.48,-r*.24+Math.abs(i)*r*.08,r*.19,r*.17));eye(r*1.2,-r*.14,4.2)},
+  ray(r,w,p,C='#5b7fa3',K='#35506b',L='#a9c8e4'){const q=Math.sin(p*3.5)*r*.35;line(K,4,()=>{c.moveTo(-r*.6,0);c.quadraticCurveTo(-r*1.3,w,-r*1.9,-w)});P(K,()=>{c.moveTo(r*.7,0);c.quadraticCurveTo(r*.1,r*.4,-r*.35,r*.75-q);c.quadraticCurveTo(-r*.3,r*.2,-r*.7,0)});
+    P(C,()=>{c.moveTo(r*.95,0);c.quadraticCurveTo(r*.3,-r*.35,-r*.35,-r*.95+q);c.quadraticCurveTo(-r*.35,-r*.2,-r*.75,0);c.quadraticCurveTo(0,r*.4,r*.95,0)});for(const[a,b]of[[0,-.15],[-.2,-.4],[.25,-.02],[-.35,0]])P(L,()=>ell(a*r,b*r+q*.3,3.6,3));eye(r*.62,-r*.07,4.4)},
+  sword(r,w,p,C='#3f5f8a',K='#1f3350',L='#e6eef5',sail){if(sail)P(C,()=>{c.moveTo(r*.7,-r*.2);c.quadraticCurveTo(r*.3,-r*1.35,-r*.7,-r*.9);c.lineTo(-r*.8,-r*.15)});P(K,()=>{c.moveTo(r*.25,-r*.25);c.quadraticCurveTo(-r*.05,-r*.9,-r*.25,-r*.85);c.lineTo(-r*.25,-r*.2)});line('#6f8296',5,()=>{c.moveTo(r*1,-1);c.lineTo(r*2,-3)});
+    simple(r,r*1.2,r*.33,C,K,L,w);P(K,()=>{c.moveTo(r*.4,r*.18);c.lineTo(0,r*.6);c.lineTo(r*.1,r*.2)});eye(r*.88,-4,5.5)},
+  sun(r,w){P('#7d93a6',()=>{c.moveTo(-r*.1,-r*.7);c.lineTo(-r*.4+w,-r*1.6);c.quadraticCurveTo(-r*.7,-r*1.1,-r*.65,-r*.5)});P('#7d93a6',()=>{c.moveTo(-r*.1,r*.7);c.lineTo(-r*.4-w,r*1.6);c.quadraticCurveTo(-r*.7,r*1.1,-r*.65,r*.5)});
+    P('#7d93a6',()=>ell(-r*.7,0,r*.32,r*.68));P('#a9bccb',()=>ell(0,0,r,r*.86));clip(r,r*.86,()=>P('#dbe6ee',()=>ell(r*.1,r*.8,r,r*.65)));for(const[a,b]of[[-.3,-.4],[-.05,-.55],[-.5,-.1],[.15,-.35]])P('#c5d4df',()=>ell(a*r,b*r,r*.08,r*.06));P('#7d93a6',()=>ell(-r*.05,r*.1,r*.22,r*.13,.3));eye(r*.6,-r*.15,8);P('#6b7f90',()=>ell(r*.96,r*.12,5,7))},
+  wshark(r,w){P('#2f5470',()=>{c.moveTo(-r*.05,-r*.35);c.quadraticCurveTo(-r*.2,-r*.8,-r*.45,-r*.85);c.lineTo(-r*.4,-r*.3)});simple(r,r*1.45,r*.43,'#4a7898','#2f5470','#eef5f8',w);
+    for(let i=0;i<16;i++)P('#d8ecf7',()=>ell(r*(.75-(i>>1)*.24),-r*(i%2?.24:.08)*(1-(i>>1)*.05),3.4,3.4));P('#2f5470',()=>{c.moveTo(r*.45,r*.15);c.quadraticCurveTo(r*.15,r*.7,-r*.15,r*.75);c.lineTo(r*.1,r*.2)});line('#2f5470',4,()=>{c.moveTo(r*1.43,r*.05);c.quadraticCurveTo(r*1.25,r*.14,r*1.08,r*.1)});eye(r*1.08,-r*.06,6)}
+};
+const DOT={shrimp:'#ff9a80',tang:'#2f6bff',clown:'#ff8126',butter:'#ffe14a',star:'#ff8b3d',horse:'#ff9f3a',crab:'#ff6b4a',kcrab:'#ff6b4a',lobster:'#e8433a',squid:'#ffb8d0',jelly:'#ff7fc4',puffer:'#e8c23a',octo:'#a868e0',gold:'#ffc21a',gull:'#ffffff',salmon:'#f07f6e',angler:'#7d5f46',frog:'#5fc04a',snail:'#c9694a',tuna:'#2d5fa8',turtle:'#8a5a2b'};
+const dot=(q,t)=>DOT[t]||(q.an||q.bd||{}).c||(q.a||[])[0]||'#a9d3e4';
+let airborne=false,inMenu=false; // 플레이어가 나는 중이면 오리, 백조, 거위도 날갯짓
+function bird(r,A,p){
+  const q=Math.sin(p*8),n=A.n||[.95,-.28],hs=A.hs||.36,walk=!airborne&&A.walk,hx=n[0]*r,hy=n[1]*r,W2=A.w||A.c,fly=!walk&&(!A.swim||airborne);
+  if(walk)line('#e09a3a',r*.1,()=>{for(const g of[-1,1]){const u=Math.sin(p*7)*g*r*.22;c.moveTo(g*r*.12,r*.3);c.lineTo(g*r*.12+u,r*(.5+walk)-2);c.lineTo(g*r*.12+u+r*.22,r*(.5+walk)-2)}});
+  if(A.lg)line('#d8707e',r*.07,()=>{c.moveTo(-r*.7,r*.15);c.lineTo(-r*2,r*.3);c.moveTo(-r*.7,r*.22);c.lineTo(-r*1.9,r*.45)});
+  if(A.tl!==0)P(W2,()=>{const e=A.tl||1;c.moveTo(-r*.7,-r*.2);c.lineTo(-r*(1+.5*e),-r*.3);c.lineTo(-r*(1+.4*e),r*.12);c.lineTo(-r*.6,r*.25)});
+  const flap=fly;
+  if(flap)P(W2,()=>{c.moveTo(r*.35,-r*.1);c.quadraticCurveTo(r*.25,-r*.7-q*r*.7,-r*.25,-r*.9-q*r*.9);c.quadraticCurveTo(-r*.35,-r*.3,-r*.35,0)});
+  P(A.c,()=>ell(0,0,r,r*(A.fat?.6:.5)));clip(r,r*.5,()=>P(A.b,()=>ell(r*.1,r*.42,r*.8,r*.35)));
+  if(A.n)line(A.nc||A.c,r*.24,()=>{c.moveTo(r*.65,-r*.1);c.quadraticCurveTo(r*1.05,hy*.35,hx,hy)});
+  if(A.crest)P('#e8382f',()=>{c.moveTo(hx,hy-r*.15);c.lineTo(hx-r*1,hy-r*.6);c.lineTo(hx-r*.15,hy+r*.12)});
+  if(A.comb)P('#e8382f',()=>{for(let i=0;i<3;i++)ell(hx-r*.15+i*r*.15,hy-r*.36,r*.12,r*.14);ell(hx+r*.3,hy+r*.3,r*.1,r*.16)});
+  if(A.ear)P(W2,()=>{c.moveTo(hx-r*.5,hy-r*.2);c.lineTo(hx-r*.45,hy-r*.85);c.lineTo(hx,hy-r*.5);c.lineTo(hx+r*.45,hy-r*.85);c.lineTo(hx+r*.5,hy-r*.2)});
+  P(A.bc,()=>{const e=hx+hs*r*.7,l=A.bl*r;c.moveTo(e,hy-r*.17);if(A.hook)c.quadraticCurveTo(e+l*1.2,hy-r*.12,e+l*.9,hy+r*.28);else c.lineTo(e+l,hy+r*.06);c.lineTo(e,hy+r*(A.fat?.24:.15))});
+  P(A.hd||A.c,()=>ell(hx,hy,hs*r,hs*r));
+  if(A.big){P(A.b,()=>ell(hx+r*.1,hy,r*.45,r*.38));eye(hx-r*.08,hy,r*.17);eye(hx+r*.34,hy,r*.17);P(A.bc,()=>{c.moveTo(hx+r*.05,hy+r*.1);c.lineTo(hx+r*.21,hy+r*.1);c.lineTo(hx+r*.13,hy+r*.32)})}
+  else eye(hx+hs*r*.3,hy-hs*r*.15,Math.max(2.2,hs*r*.32));
+  if(walk||!flap)P(W2,()=>ell(-r*.2,-r*.05,r*.55,r*.28,-.15));
+  else P(W2,()=>{c.moveTo(r*.3,-r*.1);c.quadraticCurveTo(-r*.05,-r*.6-q*r*.9,-r*.8,-r*.75-q*r*1.1);c.quadraticCurveTo(-r*.75,-r*.1,-r*.4,r*.08)});
+}
+function beast(r,A,p){
+  const L=A.l*r,B=A.b*r,G=A.g*r,hx=A.n[0]*r,hy=A.n[1]*r,hs=A.hs*r,face=A.face||A.c,q=Math.sin(p*6);
+  const leg=(x,g,col)=>line(col,r*.2,()=>{c.moveTo(x,B*.4);c.lineTo(x+g*q*G*.35,B+G-r*.1)});
+  leg(-L*.62,-1,A.k);leg(L*.6,1,A.k);
+  if(A.tail==='line'||A.tail==='tuft'){line(A.k,r*.08,()=>{c.moveTo(-L*.9,-B*.3);c.quadraticCurveTo(-L*1.4,-B*.5+q*4,-L*1.35,B*.4)});if(A.tail==='tuft')P(A.k,()=>ell(-L*1.35,B*.5,r*.12,r*.17))}
+  if(A.tail==='puff')P(A.c==='#f3ece2'?'#fff':A.k,()=>ell(-L*1,-B*.25,r*.19,r*.18));
+  if(A.tail==='bush'){P(A.c,()=>ell(-L*1.25,-B*.8,r*.5,r*.27,.9));P(A.belly||A.k,()=>ell(-L*1.45,-B*1.35,r*.2,r*.17,.9))}
+  if(A.tail==='thick')P(A.c,()=>{c.moveTo(-L*.5,-B*.75);c.quadraticCurveTo(-L*1.5,-B*.3,-L*2.1,B*.2+q*5);c.quadraticCurveTo(-L*1.3,B*.6,-L*.5,B*.7)});
+  const lc=A.lc||(A.wool?A.k:A.c);leg(-L*.42,1,lc);leg(L*.42,-1,lc);
+  if(A.mn)line(A.mn,r*.3,()=>{c.moveTo(L*.5,-B*.7);c.lineTo(hx-hs*.45,hy-hs*.35)});
+  if(A.wool)P(A.c,()=>{for(let i=0;i<9;i++){const a=i/9*TAU;c.moveTo(0,0);ell(Math.cos(a)*L*.75,Math.sin(a)*B*.7,r*.32,r*.3)}});
+  if(A.tail==='flat')P(A.k,()=>ell(-L*1.4,B*.2+q*2,r*.42,r*.16,-.15));
+  if(A.tail==='club'){line(A.c,r*.2,()=>{c.moveTo(-L*.8,0);c.quadraticCurveTo(-L*1.3,B*.2,-L*1.65,-B*.3+q*4)});P(A.k,()=>ell(-L*1.72,-B*.35+q*4,r*.24,r*.2))}
+  if(A.hump===2)P(A.c,()=>ell(-L*.08,-B*.95,r*.42,r*.5));else if(A.hump)P(A.c,()=>{ell(-L*.42,-B*.95,r*.3,r*.42);ell(L*.2,-B*.95,r*.3,r*.42)});
+  if(A.plates)P(A.plates,()=>{for(let i=0;i<7;i++){const x=-L*1.05+i*L*.33,g=1-Math.abs(i-3)/4.5,y=-B*(.35+.62*g);c.moveTo(x-r*.15,y+4);c.lineTo(x-r*.02,y-r*.52*g-3);c.lineTo(x+r*.17,y+4)}});
+  if(A.armor)P(A.k,()=>{for(let i=0;i<6;i++){const x=-L*.75+i*L*.3,y=-B*(.98-Math.abs(i-2.5)*.13);c.moveTo(x-r*.1,y+6);c.lineTo(x-r*.04,y-r*.22);c.lineTo(x+r*.12,y+6)}});
+  P(A.c,()=>ell(0,0,L,B));
+  clip(L,B,()=>{P('#ffffff24',()=>ell(-L*.1,-B*.62,L*.75,B*.3));P('#00000012',()=>ell(0,B*.95,L,B*.4));if(A.belly)P(A.belly,()=>ell(0,B*.95,L*.9,B*.55));
+    if(A.stripe)line(A.stripe,r*.08,()=>{for(let i=-3;i<4;i++){c.moveTo(i*L*.26,-B);c.quadraticCurveTo(i*L*.26-r*.12,-B*.1,i*L*.26+r*.03,B*.5)}});
+    if(A.saddle){c.fillStyle='#eef1f3';c.fillRect(-L*.75,-B,L*.95,B*2)}
+    if(A.shell)line(A.k,r*.05,()=>{for(let i=-3;i<4;i++){c.moveTo(i*L*.24,-B);c.quadraticCurveTo(i*L*.24-r*.1,0,i*L*.24,B*.5)}});
+    if(A.armor)for(let i=0;i<8;i++)P(A.k,()=>ell(-L*.7+(i%4)*L*.42+(i>3?L*.18:0),-B*.45+(i>3?B*.42:0),r*.09,r*.07));
+    if(A.spot)for(let i=0;i<12;i++)P(A.spot,()=>ell(-L*.8+(i*5%12)*L*.14,-B*.7+(i%3)*B*.42,r*.1,r*.09));
+    if(A.patch)for(const[a,b,e]of[[-.55,-.4,.34],[.25,-.5,.3],[-.05,.45,.25],[.75,.2,.2]])P(A.patch,()=>ell(a*L,b*B,e*r,e*r*.8,.4))});
+  if(A.shag)P(A.k,()=>{for(let i=0;i<9;i++){const x=-L*.85+i*L*.21;c.moveTo(x-r*.13,B*.2);c.lineTo(x,B*1.22);c.lineTo(x+r*.13,B*.2)}});
+  if(A.mane)P(A.mane,()=>{for(let i=0;i<10;i++){const a=i/10*TAU;c.moveTo(hx,hy);ell(hx+Math.cos(a)*hs*.95,hy+Math.sin(a)*hs*.95,hs*.55,hs*.55)}});
+  if(A.frill)P(A.frill,()=>ell(hx-hs*.55,hy-hs*.5,hs*1.05,hs*1.35,-.5));
+  const nw=(A.nw||.45)*r;line(A.c,nw,()=>{c.moveTo(L*.62,-B*.25);c.lineTo(hx-hs*.2,hy+hs*.2)});
+  if(A.spot&&A.n[1]<-1.5)for(let i=1;i<6;i++)P(A.spot,()=>ell(L*.62+(hx-L*.62)*i/6.5,-B*.25+(hy+B*.25)*i/6.5,r*.08,r*.1));
+  if(A.stripe&&A.n[1]<-.8)line(A.stripe,r*.07,()=>{for(let i=1;i<4;i++){const x=L*.62+(hx-L*.62)*i/4.4,y=-B*.25+(hy+B*.25)*i/4.4;c.moveTo(x-nw*.4,y-nw*.2);c.lineTo(x+nw*.35,y+nw*.2)}});
+  const ear=(x,f)=>{if(A.ear==='long')P(f?A.k:face,()=>ell(x-hs*.1,hy-hs*1.5,hs*.27,hs*.95,-.2));
+    if(A.ear==='huge')P(f?A.k:face,()=>{c.moveTo(x-hs*.5,hy-hs*.4);c.quadraticCurveTo(x-hs*.9,hy-hs*1.6,x-hs*.35,hy-hs*2.4);c.quadraticCurveTo(x+hs*.3,hy-hs*1.5,x+hs*.35,hy-hs*.5)});
+    if(A.ear==='round')P(A.k,()=>ell(x-hs*.1,hy-hs*.8,hs*.33,hs*.33));
+    if(A.ear==='tri')P(f?A.k:face,()=>{c.moveTo(x-hs*.45,hy-hs*.55);c.lineTo(x-hs*.2,hy-hs*1.5);c.lineTo(x+hs*.3,hy-hs*.7)})};
+  ear(hx+hs*.3,1);
+  if(A.horn==='antler')line(A.k,r*.07,()=>{for(const g of[-.1,.35]){const x=hx+g*hs;c.moveTo(x,hy-hs*.7);c.lineTo(x-hs*.3,hy-hs*2);c.lineTo(x-hs*1,hy-hs*2.6);c.moveTo(x-hs*.3,hy-hs*2);c.lineTo(x+hs*.4,hy-hs*2.7)}});
+  if(A.horn==='short')line(A.n[1]<-1.5?A.k:'#e8dcc0',hs*.2,()=>{for(const g of[-.15,.35]){c.moveTo(hx+g*hs,hy-hs*.7);c.lineTo(hx+(g+.05)*hs,hy-hs*1.35)}});
+  if(A.trunk)line(A.c,hs*.5,()=>{c.moveTo(hx+hs*.6,hy+hs*.2);c.bezierCurveTo(hx+hs*1.5,hy+hs*.4,hx+hs*1.1,hy+hs*1.9,hx+hs*1.7+q*4,hy+hs*2)});
+  if(A.horn==='long')line('#4a3a2c',hs*.16,()=>{for(const g of[-.1,.3]){c.moveTo(hx+g*hs,hy-hs*.6);c.quadraticCurveTo(hx+(g-.3)*hs,hy-hs*2,hx+(g-1.1)*hs,hy-hs*3.2)}});
+  if(A.crest)line(A.k,hs*.55,()=>{c.moveTo(hx,hy-hs*.4);c.quadraticCurveTo(hx-hs*1,hy-hs*1.1,hx-hs*2.2,hy-hs*1.1)});
+  P(face,()=>ell(hx,hy,hs,hs*.88));
+  if(A.horn==='buff')line('#d8cba8',hs*.26,()=>{c.moveTo(hx-hs*.1,hy-hs*.75);c.bezierCurveTo(hx-hs*1.4,hy-hs*.5,hx-hs*1.4,hy-hs*1.5,hx-hs*.8,hy-hs*1.8);c.moveTo(hx+hs*.3,hy-hs*.75);c.bezierCurveTo(hx+hs*1.5,hy-hs*.7,hx+hs*1.5,hy-hs*1.5,hx+hs*1,hy-hs*1.8)});
+  if(A.long)line(A.c,hs*.7,()=>{c.moveTo(hx+hs*.4,hy+hs*.1);c.lineTo(hx+hs*2.3,hy+hs*.9)});
+  if(A.sn)P(A.snc||face,()=>ell(hx+hs*.8,hy+hs*.25,A.sn*r*.75,A.sn*r*.55));
+  if(A.sn)P(A.pig?'#d96a80':'#2a2220',()=>ell(hx+hs*.8+A.sn*r*.6,hy+hs*.12,hs*.13,hs*.15));
+  if(A.red)P('#ff3b30',()=>ell(hx+hs*.8+A.sn*r*.65,hy+hs*.1,hs*.24,hs*.24));
+  if(A.teeth){c.fillStyle='#fff';c.fillRect(hx+hs*.85,hy+hs*.5,hs*.3,hs*.35)}
+  if(A.saber)P('#fffdf0',()=>{for(const g of[.75,1.05]){c.moveTo(hx+hs*g,hy+hs*.45);c.lineTo(hx+hs*(g+.1),hy+hs*1.45);c.lineTo(hx+hs*(g+.24),hy+hs*.42)}});
+  if(A.tusk)P('#fffbe8',()=>{c.moveTo(hx+hs*.7,hy+hs*.55);c.quadraticCurveTo(hx+hs*1.5,hy+hs*.7,hx+hs*1.5,hy-hs*.2);c.quadraticCurveTo(hx+hs*1.2,hy+hs*.35,hx+hs*.75,hy+hs*.3)});
+  if(A.mask)P(A.k,()=>ell(hx+hs*.35,hy-hs*.08,hs*.45,hs*.3));
+  if(A.horn==='nose')P('#f3ecd8',()=>{c.moveTo(hx+hs*1.1,hy);c.lineTo(hx+hs*2,hy-hs*1.1);c.lineTo(hx+hs*1.75,hy+hs*.15)});
+  if(A.horn==='tri')P('#fff6df',()=>{c.moveTo(hx,hy-hs*.7);c.lineTo(hx+hs*1.2,hy-hs*1.7);c.lineTo(hx+hs*.55,hy-hs*.45);c.moveTo(hx+hs*1.1,hy);c.lineTo(hx+hs*1.7,hy-hs*.6);c.lineTo(hx+hs*1.6,hy+hs*.1)});
+  if(A.trunk)P('#fff6df',()=>{c.moveTo(hx+hs*.45,hy+hs*.5);c.quadraticCurveTo(hx+hs*1,hy+hs*1.2,hx+hs*1.9,hy+hs*.9);c.quadraticCurveTo(hx+hs*1.1,hy+hs*.9,hx+hs*.8,hy+hs*.35)});
+  if(A.ear==='big'){P(A.k,()=>ell(hx-hs*.75,hy+hs*.1,hs*.8,hs*1.15,.15));P('#e6b3b8',()=>ell(hx-hs*.75,hy+hs*.15,hs*.52,hs*.8,.15))}
+  ear(hx-hs*.2,0);eye(hx+hs*.32,hy-hs*.18,Math.max(2.2,hs*.24));P('#ff6f8a3d',()=>ell(hx+hs*.12,hy+hs*.32,hs*.22,hs*.13));
+}
+ART.trex=(r,w,p,C='#c4553b',K='#8f3522',ex)=>{const q=Math.sin(p*5);
+  if(ex==='sail')P('#ff8f5a',()=>{c.moveTo(-r*.95,-r*.2);c.bezierCurveTo(-r*.8,-r*1.5,r*.3,-r*1.6,r*.45,-r*.4)});
+  if(ex==='dome')P(K,()=>ell(r*.9,-r*1.2,r*.36,r*.26));
+  const leg=(x,g,col)=>{P(col,()=>ell(x,r*.35,r*.3,r*.42,.2));line(col,r*.17,()=>{c.moveTo(x-r*.05,r*.6);c.lineTo(x+g*q*r*.2-r*.12,r*.85);c.lineTo(x+g*q*r*.25,r*1.07);c.lineTo(x+g*q*r*.25+r*.22,r*1.07)})};
+  leg(r*.12,-1,K);P(C,()=>{c.moveTo(-r*.3,-r*.42);c.quadraticCurveTo(-r*1.3,-r*.3,-r*1.9,-r*.55+w);c.quadraticCurveTo(-r*1.2,r*.25,-r*.3,r*.42)});
+  line(C,r*.5,()=>{c.moveTo(r*.35,-r*.2);c.lineTo(r*.75,-r*.75)});P(C,()=>ell(0,0,r*.72,r*.5,-.35));clip(r*.7,r*.48,()=>P('#ffd9a8',()=>ell(r*.35,r*.3,r*.5,r*.3,-.5)));
+  for(let i=0;i<4;i++)P(K,()=>ell(-r*.45+i*r*.24,-r*.3-i*r*.07,r*.05,r*.12,.3));leg(-r*.12,1,C);line(K,r*.09,()=>{c.moveTo(r*.55,-r*.12);c.lineTo(r*.8,r*.02);c.lineTo(r*.92,-r*.06)});
+  P('#7d1a1a',()=>{c.moveTo(r*.85,-r*.78);c.lineTo(r*1.6,-r*.85);c.lineTo(r*1.45,-r*.55)});P(C,()=>{c.moveTo(r*.6,-r*.7);c.lineTo(r*1.45,-r*.6);c.quadraticCurveTo(r*1.4,-r*.42,r*.7,-r*.45)});
+  P(C,()=>{c.moveTo(r*.55,-r*.7);c.quadraticCurveTo(r*.5,-r*1.3,r*1.05,-r*1.25);c.quadraticCurveTo(r*1.65,-r*1.2,r*1.65,-r*.85);c.lineTo(r*.95,-r*.78)});c.fillStyle='#fff';for(let i=0;i<5;i++){const x=r*(1.05+i*.12);c.beginPath();c.moveTo(x-r*.05,-r*.8);c.lineTo(x+r*.05,-r*.81);c.lineTo(x,-r*.67);c.fill()}eye(r*1,-r*1.03,r*.1)};
+function wreck(x){
+  const y=WH-30;c.save();c.translate(x,y);c.rotate(-.12);
+  P('#3a2f2a',()=>{c.moveTo(-260,-20);c.quadraticCurveTo(-240,60,-120,70);c.lineTo(190,70);c.quadraticCurveTo(250,40,280,-40);c.lineTo(-260,-20)});
+  P('#54443a',()=>{c.moveTo(-250,-20);c.lineTo(276,-38);c.lineTo(262,-8);c.lineTo(-244,8)});line('#2a211d',5,()=>{for(let i=0;i<7;i++){c.moveTo(-200+i*64,2-i*2.4);c.lineTo(-196+i*64,62)}});
+  line('#3a2f2a',16,()=>{c.moveTo(-40,-18);c.lineTo(-56,-300);c.moveTo(120,-24);c.lineTo(112,-210)});line('#3a2f2a',8,()=>{c.moveTo(-130,-230);c.lineTo(24,-244);c.moveTo(60,-170);c.lineTo(170,-178)});
+  P('#d9cdb4aa',()=>{c.moveTo(-124,-226);c.quadraticCurveTo(-80,-160,-118,-110);c.lineTo(-10,-120);c.quadraticCurveTo(-34,-190,16,-240)});P('#0b2f45',()=>{ell(-150,30,16,16);ell(-70,28,16,16);ell(20,24,16,16);ell(110,20,16,16)});
+  P('#1f8f6b',()=>{ell(-200,-22,26,10);ell(60,-34,34,10);ell(230,-40,22,9)});c.restore();
+}
+function chest(x){
+  const y=WH-36,o=calm?0:Math.sin(t*1.5)*.5+.5;c.save();c.translate(x,y);
+  P('#ffd23f55',()=>ell(0,-52,70+o*18,52+o*12));P('#7a4a22',()=>c.rect(-52,-44,104,50));P('#5a3416',()=>{c.moveTo(-56,-44);c.quadraticCurveTo(-50,-96-o*10,0,-98-o*10);c.quadraticCurveTo(50,-96-o*10,56,-44)});
+  P('#ffd23f',()=>{c.rect(-56,-48,112,8);c.rect(-8,-44,16,22);for(let i=-2;i<3;i++)ell(i*17,-52,9,7)});P('#fff3a8',()=>{ell(-17,-56,3,3);ell(17,-55,3,3);ell(0,-58,3,3)});line('#ffd23f',5,()=>{c.moveTo(-30,-44);c.lineTo(-30,6);c.moveTo(30,-44);c.lineTo(30,6)});c.restore();
+}
+function plant(q){
+  c.save();c.translate(q.x,ground(q.x)+4);c.scale(q.z,q.z);const w=calm?0:Math.sin(t+q.x)*4;
+  if(q.k===12){P('#c8452f',()=>{c.moveTo(-58,0);c.lineTo(-58,-62);c.lineTo(-34,-98);c.lineTo(34,-98);c.lineTo(58,-62);c.lineTo(58,0)});P('#8f2a1c',()=>{c.moveTo(-66,-58);c.lineTo(-36,-104);c.lineTo(36,-104);c.lineTo(66,-58);c.lineTo(56,-58);c.lineTo(32,-94);c.lineTo(-32,-94);c.lineTo(-56,-58)});
+    P('#fff6e8',()=>{c.rect(-22,-46,44,46);c.rect(-12,-84,24,18)});P('#8f2a1c',()=>{c.rect(-18,-42,36,42)});line('#fff6e8',4,()=>{c.moveTo(-18,-42);c.lineTo(18,0);c.moveTo(18,-42);c.lineTo(-18,0)})}
+  else if(q.k===13){line('#c9a070',7,()=>{for(let i=-2;i<3;i++){c.moveTo(i*24,0);c.lineTo(i*24,-38)}});line('#e0bc8a',6,()=>{c.moveTo(-56,-14);c.lineTo(56,-14);c.moveTo(-56,-29);c.lineTo(56,-29)})}
+  else if(q.k===14){P('#e8c24a',()=>ell(0,-26,30,26));line('#c49a2a',3,()=>{for(let i=0;i<3;i++)c.ellipse(0,-26,9+i*7,8+i*6,0,0,TAU)});P('#f3d76a',()=>ell(-8,-36,10,6))}
+  else if(q.k===20){for(let i=-1;i<2;i++){line('#4f9a3a',5,()=>{c.moveTo(i*26,0);c.lineTo(i*26+w*.4,-58-(i&1)*12)});const y=-58-(i&1)*12;P('#ffc928',()=>{for(let j=0;j<10;j++){const a=j/10*TAU;c.moveTo(i*26+w*.4,y);ell(i*26+w*.4+Math.cos(a)*13,y+Math.sin(a)*13,6,6)}});P('#6b4420',()=>ell(i*26+w*.4,y,9,9))}}
+  else if(q.k===15){line('#7a5a3a',11,()=>{c.moveTo(0,0);c.quadraticCurveTo(4,-50,-6,-92);c.moveTo(-2,-60);c.lineTo(-40,-100);c.moveTo(0,-64);c.lineTo(40,-104)});P('#7f9a3a',()=>{ell(-4+w*.4,-112,86,16);ell(-44+w*.4,-104,44,12);ell(40+w*.4,-108,46,12)});P('#9ab84a',()=>ell(-10+w*.4,-118,58,8))}
+  else if(q.k===16){P('#a87445',()=>{c.moveTo(-26,0);c.quadraticCurveTo(-18,-50,-6,-78);c.quadraticCurveTo(0,-86,6,-70);c.quadraticCurveTo(14,-40,30,0)});P('#c49060',()=>{c.moveTo(-18,0);c.quadraticCurveTo(-12,-40,-4,-68);c.quadraticCurveTo(-4,-30,-6,0)})}
+  else if(q.k===17){line('#d9c36a',4,()=>{for(let i=-3;i<4;i++){c.moveTo(i*5,0);c.quadraticCurveTo(i*8,-22,i*12+w,-40-(i&1)*10)}})}
+  else if(q.k===18){line('#5a4028',20,()=>{c.moveTo(0,0);c.lineTo(4,-150)});P('#1f6b3a',()=>{ell(4+w*.3,-176,74,40);ell(-44+w*.3,-150,46,30);ell(52+w*.3,-152,46,30)});P('#2f8f4a',()=>{ell(-8+w*.3,-190,48,22);ell(40+w*.3,-166,30,16)});
+    line('#3fa85a',4,()=>{for(const a of[-46,-18,30,58]){c.moveTo(a,-140);c.quadraticCurveTo(a+w,-100,a+w*1.4,-70-(a&7)*3)}});P('#ff6fa0',()=>{ell(-30,-150,6,6);ell(46,-160,6,6)})}
+  else if(q.k===19){for(const[a,s2]of[[-.9,1],[-.25,1.2],[.4,1.1],[1,.9]])P(a>0?'#2f9a4f':'#27853f',()=>{c.save();c.rotate(a*.8);c.moveTo(0,0);c.bezierCurveTo(-26*s2,-30*s2,-22*s2,-70*s2,0,-84*s2);c.bezierCurveTo(22*s2,-70*s2,26*s2,-30*s2,0,0);c.restore()})}
+  else if(q.k===4){line('#2f8f56',24,()=>{c.moveTo(0,0);c.lineTo(0,-100)});line('#2f8f56',15,()=>{c.moveTo(0,-40);c.quadraticCurveTo(-34,-38,-32,-72);c.moveTo(0,-54);c.quadraticCurveTo(32,-52,30,-86)});line('#58b878',3,()=>{c.moveTo(-5,-4);c.lineTo(-5,-98);c.moveTo(5,-4);c.lineTo(5,-98)});P('#ff7fa8',()=>{ell(0,-113,8,6);ell(-32,-81,5,4)})}
+  else if(q.k===5){P('#b5764a',()=>{c.moveTo(-46,0);c.lineTo(-36,-44);c.lineTo(-10,-60);c.lineTo(26,-50);c.lineTo(48,0)});P('#d3966a',()=>{c.moveTo(-36,-44);c.lineTo(-10,-60);c.lineTo(-4,-30);c.lineTo(-22,0);c.lineTo(-46,0)})}
+  else if(q.k===6){line('#4e3d2c',15,()=>{c.moveTo(0,-34);c.lineTo(4,-104)});line('#4e3d2c',7,()=>{for(const a of[-30,-13,14,32]){c.moveTo(0,-38);c.quadraticCurveTo(a*.8,-32,a,0)}});P('#3d6b41',()=>{ell(4,-124,54,30);ell(-26,-106,32,22);ell(34,-108,32,22)});line('#5c8f52',4,()=>{for(let i=-3;i<4;i++){c.moveTo(4+i*15,-104);c.quadraticCurveTo(4+i*15+w,-80,4+i*15+w*1.5,-64-(i&1)*14)}})}
+  else if(q.k===7){line('#6d9a4a',4,()=>{for(let i=-2;i<3;i++){c.moveTo(i*9,0);c.quadraticCurveTo(i*10,-34,i*13+w,-66-(i&1)*14)}});line('#7a4a24',9,()=>{for(let i=-2;i<3;i+=2){c.moveTo(i*13+w,-66);c.lineTo(i*13.6+w,-82)}})}
+  else if(q.k===8){line('#7a5236',20,()=>{c.moveTo(0,0);c.lineTo(3,-52)});line('#4f8f3a',9,()=>{for(let i=0;i<9;i++){const a=-Math.PI*(i+.5)/9;c.moveTo(3,-56);c.quadraticCurveTo(3+Math.cos(a)*44,-66+Math.sin(a)*50,3+Math.cos(a)*76+w,-46+Math.sin(a)*32)}})}
+  else if(q.k===10){line('#6b5544',14,()=>{c.moveTo(0,0);c.lineTo(0,-30)});for(let i=0;i<3;i++){const y=-24-i*34,m=46-i*11;P('#3f7a78',()=>{c.moveTo(-m,y);c.lineTo(m,y);c.lineTo(0,y-58)});P('#fff',()=>{c.moveTo(-m*.5,y-29);c.quadraticCurveTo(-m*.2,y-18,0,y-28);c.quadraticCurveTo(m*.25,y-16,m*.5,y-29);c.lineTo(0,y-60)})}}
+  else{P('#eaf7fd',()=>c.arc(0,0,48,Math.PI,0));line('#a9cfe2',2.5,()=>{c.moveTo(-42,-20);c.lineTo(42,-20);c.moveTo(-24,-40);c.lineTo(24,-40);c.moveTo(-14,-40);c.lineTo(-18,-20);c.moveTo(12,-46);c.lineTo(14,-22)});P('#7fb4cf',()=>c.arc(24,0,20,Math.PI,0));P('#3c6f8c',()=>c.arc(26,0,14,Math.PI,0))}
+  c.restore();
+}
+Object.assign(ART,{
+  bfly(r,w,p,C,K){const q=.45+Math.abs(Math.sin(p*7))*.55;for(const g of[.75,1])P(g<1?K:C,()=>{ell(-r*.25*g,-r*.62*q,r*.62*g,r*.72*q*g,-.5);ell(-r*.45*g,r*.35*q,r*.42*g,r*.45*q*g,.5)});P(K,()=>ell(-r*.25,-r*.65*q,r*.25,r*.28*q,-.5));P('#4a3328',()=>ell(r*.1,0,r*.62,r*.15,-.15));P('#4a3328',()=>ell(r*.68,-r*.12,r*.25,r*.24));line('#4a3328',r*.06,()=>{c.moveTo(r*.75,-r*.3);c.quadraticCurveTo(r*.9,-r*.75,r*1.15,-r*.75);c.moveTo(r*.68,-r*.3);c.quadraticCurveTo(r*.65,-r*.8,r*.85,-r*.95)});eye(r*.76,-r*.15,r*.13)},
+  bee(r,w,p,C,K,dot){const q=Math.sin(p*30)*.35;P('#ffffffcc',()=>{ell(-r*.2,-r*.8,r*.32,r*.62,-.5+q);ell(r*.15,-r*.8,r*.3,r*.6,.2+q)});if(!dot)P(K,()=>{c.moveTo(-r*.95,-r*.12);c.lineTo(-r*1.35,r*.05);c.lineTo(-r*.95,r*.18)});P(C,()=>ell(0,0,r,r*.66));clip(r,r*.66,()=>{if(dot)for(const[a,b]of[[-.55,-.2],[-.1,-.35],[-.3,.25],[.2,.15]])P(K,()=>ell(a*r,b*r,r*.15,r*.14));else{c.fillStyle=K;c.fillRect(-r*.65,-r,r*.26,r*2);c.fillRect(-r*.12,-r,r*.26,r*2)}});
+    if(dot)P(K,()=>ell(r*.85,0,r*.4,r*.42));line(K,r*.08,()=>{c.moveTo(r*.75,-r*.42);c.lineTo(r*.95,-r*.85);c.moveTo(r*.9,-r*.35);c.lineTo(r*1.25,-r*.7)});eye(r*(dot?.98:.6),-r*.1,r*.18)},
+  dfly(r,w,p){const q=Math.sin(p*26)*.25;P('#d9f3ffcc',()=>{ell(-r*.05,-r*.6,r*.2,r*.8,-.5+q);ell(r*.3,-r*.6,r*.2,r*.8,.15+q);ell(-r*.05,r*.4,r*.17,r*.6,.6-q)});line('#e0503a',r*.2,()=>{c.moveTo(r*.2,0);c.lineTo(-r*1.6,r*.1+w*.4)});line('#a8321f',r*.05,()=>{for(let i=0;i<6;i++){c.moveTo(-r*.25-i*r*.22,-r*.08);c.lineTo(-r*.25-i*r*.22,r*.16)}});P('#e0503a',()=>ell(r*.25,0,r*.4,r*.25));P('#3f8f6a',()=>ell(r*.75,-r*.05,r*.28,r*.27));eye(r*.82,-r*.1,r*.15)},
+  fishy(r,w,p,C,K,Bl,H,st,ex){P(K,()=>{c.moveTo(r*.45,-r*H*.75);c.quadraticCurveTo(-r*.1,-r*H*1.75,-r*.7,-r*H*.55)});
+    if(ex==='cat')line(K,r*.05,()=>{for(const g of[-.5,.4,1.2]){c.moveTo(r*1.05,r*.08);c.quadraticCurveTo(r*1.5,r*g*.4,r*1.6,r*g*.7+w)}});
+    simple(r,r*1.25,r*H,C,K,Bl,w);if(st)clip(r*1.25,r*H,()=>{if(st==='#ff7a35')for(const[a,b,e]of[[.6,-.3,.3],[-.2,-.3,.34],[-.85,-.05,.25]])P(st,()=>ell(a*r,b*r,e*r,e*r*.75));else line(st,r*.08,()=>{for(let i=0;i<7;i++){c.moveTo(r*.6-i*r*.25,-r*H);c.lineTo(r*.52-i*r*.25,-r*.05)}})});
+    if(ex==='blob'){P(K,()=>ell(r*1.2,-r*.02,r*.26,r*.2));line(K,r*.07,()=>{c.moveTo(r*1.12,r*.4);c.quadraticCurveTo(r*.85,r*.2,r*.6,r*.42)})}
+    if(ex==='flat')eye(r*.55,-r*H*.5,Math.max(3,r*.12));if(ex==='wing')P(K+'cc',()=>{c.moveTo(r*.45,0);c.quadraticCurveTo(0,-r*1.3+w,-r*.8,-r*1.1+w);c.lineTo(-r*.2,r*.05)});if(ex==='fan')line(K,r*.07,()=>{for(let i=0;i<8;i++){c.moveTo(r*.3-i*r*.12,-r*H*.7);c.lineTo(r*.35-i*r*.22,-r*1.25);c.moveTo(r*.2,r*.1);c.lineTo(r*.3-i*r*.2,r*1.15)}});
+    P(K,()=>{c.moveTo(r*.35,r*.05);c.lineTo(-r*.15,r*.32+w*.4);c.lineTo(r*.05,0)});eye(r*.85,-r*H*.28,Math.max(3,r*.13))},
+  polar(r,w,p){const q=Math.sin(p*6),C='#fbfdff',S='#c9dbe8',E='#9fbacb';
+    const leg=(x,g,col)=>{const u=g*q*r*.16;line(E,r*.37,()=>{c.moveTo(x*r,r*.2);c.lineTo(x*r+u,r*.77);c.lineTo(x*r+u+r*.1,r*.78)});line(col,r*.32,()=>{c.moveTo(x*r,r*.15);c.lineTo(x*r+u,r*.77);c.lineTo(x*r+u+r*.1,r*.78)});line('#3b4a55',r*.035,()=>{for(let i=0;i<3;i++){c.moveTo(x*r+u+r*(.13+i*.06),r*.83);c.lineTo(x*r+u+r*(.16+i*.06),r*.9)}})};
+    leg(-.5,-1,S);leg(.55,1,S);P(C,()=>ell(-r*1.05,-r*.1,r*.15,r*.13));
+    const body=()=>{c.moveTo(-r*.98,r*.2);c.bezierCurveTo(-r*1.2,-r*.55,-r*.5,-r*.78,-r*.05,-r*.62);c.bezierCurveTo(r*.3,-r*.88,r*.7,-r*.82,r*1.1,-r*.82);c.lineTo(r*1.2,-r*.25);c.bezierCurveTo(r*.95,-r*.1,r*.95,r*.25,r*.72,r*.38);c.bezierCurveTo(r*.2,r*.58,-r*.6,r*.6,-r*.98,r*.2)};
+    c.strokeStyle=E;c.lineWidth=r*.05;c.lineJoin='round';c.beginPath();body();c.stroke();P(C,body);
+    c.save();c.beginPath();body();c.clip();P(S,()=>ell(-r*.1,r*.62,r*1,r*.3));c.restore();
+    leg(-.72,1,C);leg(.34,-1,C);line(S,r*.045,()=>{for(const[a,b]of[[-.75,-.2],[-.45,-.32],[-.1,-.22],[.25,-.38],[.6,-.4]]){c.moveTo(a*r,b*r);c.lineTo((a-.09)*r,(b+.11)*r)}});
+    for(const x of[1.02,1.36]){P(E,()=>ell(x*r,-r*.97,r*.14,r*.14));P('#f3b9c0',()=>ell(x*r+r*.01,-r*.95,r*.075,r*.075))}
+    P(E,()=>ell(r*1.2,-r*.65,r*.39,r*.35));P(C,()=>ell(r*1.2,-r*.65,r*.36,r*.32));P(E,()=>ell(r*1.5,-r*.52,r*.27,r*.2));P('#eef5fa',()=>ell(r*1.49,-r*.53,r*.25,r*.18));
+    P('#26323b',()=>ell(r*1.7,-r*.6,r*.085,r*.065));line('#26323b',r*.03,()=>{c.moveTo(r*1.68,-r*.52);c.quadraticCurveTo(r*1.6,-r*.38,r*1.42,-r*.43)});P('#ffc9cf',()=>ell(r*1.13,-r*.5,r*.08,r*.05));
+    P('#26323b',()=>ell(r*1.3,-r*.72,r*.06,r*.07));P('#fff',()=>ell(r*1.32,-r*.75,r*.022,r*.022))},
+  lizard(r,w,p,C,K){const q=Math.sin(p*9)*r*.12;line(K,r*.13,()=>{for(const[x,g]of[[-.5,1],[.45,-1],[-.35,-1],[.6,1]]){c.moveTo(x*r,r*.05);c.lineTo(x*r+g*q-r*.12,r*.4)}});P(C,()=>{c.moveTo(-r*.6,-r*.2);c.quadraticCurveTo(-r*1.4,-r*.1+w,-r*2,r*.25-w);c.quadraticCurveTo(-r*1.3,r*.3,-r*.6,r*.2)});
+    P(C,()=>ell(0,0,r*.9,r*.28));P(C,()=>ell(r*1,-r*.12,r*.38,r*.24));for(let i=0;i<5;i++)P(K,()=>ell(-r*.6+i*r*.3,-r*.1,r*.08,r*.08));eye(r*1.08,-r*.2,Math.max(2.4,r*.13))},
+  scorp(r,w,p){const q=Math.sin(p*9)*r*.1,C='#7d4a2c',K='#54301b';line(K,r*.1,()=>{for(let i=0;i<4;i++){c.moveTo(-r*.3+i*r*.25,0);c.lineTo(-r*.55+i*r*.32+q*(i&1?1:-1),r*.45)}});line(C,r*.26,()=>{c.moveTo(-r*.6,0);c.bezierCurveTo(-r*1.5,-r*.2,-r*1.3,-r*1.4,-r*.45,-r*1.25)});P('#ff5a4e',()=>{c.moveTo(-r*.5,-r*1.42);c.lineTo(-r*.05,-r*1.05);c.lineTo(-r*.45,-r*1.08)});
+    P(C,()=>ell(0,0,r*.8,r*.32));line(K,2,()=>{for(let i=-2;i<2;i++){c.moveTo(i*r*.25,-r*.28);c.lineTo(i*r*.25,r*.25)}});line(C,r*.16,()=>{c.moveTo(r*.6,0);c.lineTo(r*1.1,-r*.25+q)});P(C,()=>ell(r*1.35,-r*.35+q,r*.32,r*.22,-.4));P(K,()=>{c.moveTo(r*1.75,-r*.6+q);c.lineTo(r*1.3,-r*.36+q);c.lineTo(r*1.75,-r*.32+q)});eye(r*.6,-r*.22,r*.13)},
+  snake(r,w,p,C,K){const pt=[];for(let i=0;i<=22;i++){const u=i/22;pt.push([-r*1.7+u*r*2.5,-Math.abs(Math.sin(u*9-p*4))*r*.32+r*.12,r*(.05+.15*Math.min(1,u*2.2))])}for(const q of pt)P(C,()=>ell(q[0],q[1],q[2]*1.3,q[2]));
+    pt.forEach((q,i)=>{if(i%3===1)P(K,()=>ell(q[0],q[1]-q[2]*.3,q[2]*.7,q[2]*.5))});line(C,r*.32,()=>{const e=pt[22];c.moveTo(e[0],e[1]);c.quadraticCurveTo(r*1.15,-r*.1,r*1.05,-r*.55)});line('#ff4f5e',2.5,()=>{c.moveTo(r*1.45,-r*.58);c.lineTo(r*1.75+w*.4,-r*.56)});P(C,()=>ell(r*1.2,-r*.62,r*.34,r*.22));eye(r*1.25,-r*.7,Math.max(2.6,r*.1))},
+  meer(r,w,p){const C='#d9b07a',K='#8a6236';line(K,r*.1,()=>{c.moveTo(-r*.2,r*.8);c.quadraticCurveTo(-r*.9,r*1.1,-r*1.1,r*.5+w)});line(C,r*.2,()=>{for(const g of[-1,1]){c.moveTo(g*r*.18,r*.7);c.lineTo(g*r*.2,r*1.08);c.lineTo(g*r*.2+r*.15,r*1.08)}});P(C,()=>ell(0,r*.2,r*.42,r*.8));P('#fff0d6',()=>ell(r*.14,r*.25,r*.24,r*.6));line(C,r*.14,()=>{c.moveTo(r*.2,-r*.1);c.lineTo(r*.42,r*.3)});P(K,()=>ell(-r*.24,-r*.95,r*.12,r*.12));P(C,()=>ell(r*.05,-r*.8,r*.38,r*.34));P(C,()=>ell(r*.4,-r*.7,r*.24,r*.15));P('#2a2220',()=>ell(r*.62,-r*.73,r*.07,r*.07));P(K,()=>ell(r*.16,-r*.84,r*.19,r*.16));eye(r*.18,-r*.85,r*.12)},
+  frog(r,w,p,C='#5fc04a',K='#3a8a2f',L='#eaf7c4'){const j=Math.max(0,Math.sin(p*5))*r*.35;c.translate(0,-j);line(K,r*.2,()=>{c.moveTo(-r*.4,r*.2);c.lineTo(-r*1.05,r*.05+j*.4);c.lineTo(-r*.6,r*.5+j*.6);c.moveTo(r*.45,r*.2);c.lineTo(r*.6,r*.52+j*.4)});P(C,()=>ell(0,0,r*.95,r*.55,-.15));P(L,()=>ell(r*.25,r*.25,r*.6,r*.27,-.15));P(C,()=>{ell(r*.35,-r*.5,r*.26,r*.26);ell(r*.75,-r*.48,r*.24,r*.24)});eye(r*.38,-r*.53,r*.19);eye(r*.78,-r*.5,r*.17);line(K,2,()=>{c.moveTo(r*.3,-r*.02);c.quadraticCurveTo(r*.65,r*.15,r*.92,-r*.12)})},
+  snail(r,w,p){P('#e6c08a',()=>{c.moveTo(-r*1.2,r*.52);c.quadraticCurveTo(-r*.2,r*.1,r*.6,r*.1);c.quadraticCurveTo(r*.75,-r*.5,r*1.05,-r*.45);c.quadraticCurveTo(r*1.4,-r*.35,r*1.2,r*.52)});line('#e6c08a',r*.09,()=>{c.moveTo(r*1,-r*.4);c.lineTo(r*.95,-r*.85);c.moveTo(r*1.15,-r*.4);c.lineTo(r*1.3,-r*.8)});eye(r*.95,-r*.88,r*.13);eye(r*1.32,-r*.83,r*.13);P('#c9694a',()=>ell(-r*.1,-r*.3,r*.75,r*.7));line('#8f3f28',r*.11,()=>{for(let i=0;i<26;i++){const a=i*.42,z=r*.6*(1-i/28);c.lineTo(-r*.1+Math.cos(a)*z,-r*.3+Math.sin(a)*z)}})},
+  tort(r,w,p,C='#8fa04a',S='#5c4a2a',L='#8f7844'){const q=Math.sin(p*4)*r*.1;line(C,r*.26,()=>{c.moveTo(-r*.55,r*.2);c.lineTo(-r*.6+q,r*.48);c.moveTo(r*.5,r*.2);c.lineTo(r*.5-q,r*.48)});P(C,()=>{c.moveTo(-r*.8,r*.2);c.lineTo(-r*1.25,r*.35);c.lineTo(-r*.8,r*.35)});line(C,r*.26,()=>{c.moveTo(r*.7,r*.15);c.lineTo(r*1.1,-r*.1)});P(C,()=>ell(r*1.2,-r*.16,r*.3,r*.24));P(S,()=>{c.moveTo(-r,r*.32);c.bezierCurveTo(-r*.95,-r*1.05,r*.9,-r*1.05,r*.95,r*.32)});for(const[a,b]of[[-.5,-.12],[0,-.32],[.48,-.1],[-.22,.1],[.24,.1]])P(L,()=>ell(a*r,b*r,r*.18,r*.15));eye(r*1.26,-r*.22,r*.1)},
+  egg(r,w,p){const q=Math.sin(p*6)*r*.12;c.rotate(Math.sin(p*3)*.12);line('#7ad0b8',r*.2,()=>{c.moveTo(-r*.3,r*.7);c.lineTo(-r*.3+q,r*1.08);c.lineTo(-r*.1+q,r*1.08);c.moveTo(r*.3,r*.7);c.lineTo(r*.3-q,r*1.08);c.lineTo(r*.5-q,r*1.08)});P('#fff4dc',()=>ell(0,0,r*.75,r*.95));for(const[a,b,z]of[[-.35,-.4,.14],[.3,.5,.16],[-.3,.35,.12],[.35,-.55,.1]])P('#7ad0b8',()=>ell(a*r,b*r,z*r,z*r));P('#3a4a48',()=>{c.moveTo(-r*.1,-r*.3);c.lineTo(r*.1,-r*.42);c.lineTo(r*.3,-r*.3);c.lineTo(r*.5,-r*.4);c.lineTo(r*.66,-r*.22);c.lineTo(r*.62,r*.1);c.lineTo(r*.4,r*.02);c.lineTo(r*.2,r*.14);c.lineTo(-r*.05,r*.04)});eye(r*.12,-r*.13,r*.13);eye(r*.45,-r*.13,r*.13)},
+  pengu(r,w,p,C='#7b8a99',W2='#5d6b79',H2='#26323e'){c.rotate(Math.sin(p*5)*.1);P('#ff9d2e',()=>{ell(-r*.2,r*.98,r*.24,r*.1);ell(r*.25,r*.98,r*.24,r*.1)});P(C,()=>ell(0,r*.15,r*.62,r*.82));P('#fff',()=>ell(r*.14,r*.25,r*.44,r*.65));P(W2,()=>ell(-r*.35,r*.2,r*.16,r*.48,.25+Math.sin(p*6)*.15));P(H2,()=>ell(r*.03,-r*.68,r*.46,r*.42));P('#fff',()=>ell(r*.18,-r*.63,r*.3,r*.3));P('#ff9d2e',()=>{c.moveTo(r*.4,-r*.72);c.lineTo(r*.72,-r*.58);c.lineTo(r*.4,-r*.48)});eye(r*.2,-r*.7,r*.11)},
+  walrus(r,w,p,C='#a06a4e',K='#7a4c38',nt){P(K,()=>{c.moveTo(-r*.8,r*.2);c.quadraticCurveTo(-r*1.3,r*.2+w*.5,-r*1.6,r*.05+w*.5);c.lineTo(-r*1.55,r*.6);c.lineTo(-r*.6,r*.6)});P(C,()=>{c.moveTo(-r*1.1,r*.6);c.bezierCurveTo(-r*1.1,-r*.5,0,-r*.55,r*.35,-r*.85);c.bezierCurveTo(r*.9,-r*1.15,r*1.35,-r*.7,r*1.15,-r*.2);c.quadraticCurveTo(r*1,r*.3,r*.9,r*.6)});P(K,()=>ell(r*.35,r*.48,r*.42,r*.14,.15));line(K,3,()=>{c.moveTo(r*.35,-r*.1);c.quadraticCurveTo(r*.6,r*.05,r*.85,-r*.02)});if(!nt)P('#fffbe8',()=>{c.moveTo(r*.92,-r*.3);c.lineTo(r*.98,r*.38);c.lineTo(r*1.08,-r*.28);c.moveTo(r*1.12,-r*.3);c.lineTo(r*1.24,r*.32);c.lineTo(r*1.28,-r*.3)});P(nt?C:'#d6a88c',()=>{if(nt)ell(r*1.35,-r*.42,r*.26,r*.34);ell(r*.98,-r*.4,r*.2,r*.17);ell(r*1.22,-r*.42,r*.18,r*.16)});P('#2a2220',()=>ell(r*1.12,-r*.58,r*.09,r*.06));eye(r*.82,-r*.68,r*.09)}
+});
+Object.assign(ART,{
+  kanga(r,w,p,C,K){const q=Math.abs(Math.sin(p*5));c.translate(0,-q*r*.35);line(K,r*.22,()=>{c.moveTo(-r*.35,r*.35);c.quadraticCurveTo(-r*1.1,r*.95+q*r*.2,-r*1.6,r*.7+w)});P(C,()=>ell(-r*.2,r*.45,r*.5,r*.38,.3));line(K,r*.2,()=>{c.moveTo(-r*.15,r*.65);c.lineTo(-r*.4,r*.85);c.lineTo(r*.3,r*1.02)});
+    P(C,()=>ell(r*.05,0,r*.42,r*.72,.35));P('#fff0dc',()=>ell(r*.18,r*.12,r*.24,r*.5,.35));line(K,r*.12,()=>{c.moveTo(r*.25,-r*.25);c.lineTo(r*.6,0);c.lineTo(r*.72,-r*.12)});for(const g of[0,.2])P(g?C:K,()=>ell(r*(.25+g),-r*1.35,r*.11,r*.36,-.15+g));P(C,()=>ell(r*.42,-r*.82,r*.34,r*.27));P(C,()=>ell(r*.72,-r*.72,r*.24,r*.16));P('#2a2220',()=>ell(r*.92,-r*.76,r*.07,r*.07));eye(r*.5,-r*.88,r*.1)},
+  spider(r,w,p,C,K){const q=Math.sin(p*9)*r*.1;line(C,r*.12,()=>{for(let i=0;i<4;i++){const g=i&1?1:-1;for(const d of[-1,1]){const x=(i-1.5)*r*.14;c.moveTo(x,0);c.lineTo(x+d*r*(.55+i*.08),-r*.45+g*q);c.lineTo(x+d*r*(.9+i*.12),r*.6)}}});P(C,()=>ell(-r*.45,-r*.12,r*.55,r*.46));for(let i=0;i<3;i++)P(K,()=>ell(-r*.7+i*r*.25,-r*.2,r*.07,r*.22));P(C,()=>ell(r*.25,0,r*.36,r*.3));eye(r*.32,-r*.12,r*.12);eye(r*.54,-r*.08,r*.1)},
+  beetle(r,w,p,C,K,ex){const q=Math.sin(p*10)*r*.08;line(K,r*.09,()=>{for(let i=0;i<3;i++){const x=-r*.5+i*r*.42;c.moveTo(x,r*.2);c.lineTo(x-r*.12+q*(i&1?1:-1),r*.58)}});
+    if(ex==='hop')line(K,r*.13,()=>{c.moveTo(-r*.2,r*.1);c.lineTo(-r*.75,-r*.6);c.lineTo(-r*1.1,r*.55)});P(C,()=>ell(-r*.15,0,r*.85,ex==='hop'||ex==='arms'?r*.28:r*.5));line(K,r*.05,()=>{c.moveTo(-r*.95,-r*.02);c.lineTo(r*.4,-r*.12)});if(ex==='wing')P('#e8f4ffb0',()=>ell(-r*.5,-r*.2,r*.9,r*.3,.2));P('#ffffff44',()=>ell(-r*.2,-r*.22,r*.45,r*.1));P(K,()=>ell(r*.65,-r*.02,r*.3,r*.28));
+    if(ex==='horn')line(K,r*.16,()=>{c.moveTo(r*.8,-r*.1);c.quadraticCurveTo(r*1.5,-r*.1,r*1.45,-r*.75)});if(ex==='jaw')line(K,r*.13,()=>{c.moveTo(r*.85,0);c.quadraticCurveTo(r*1.5,-r*.35,r*1.6,.1*r);c.moveTo(r*.85,r*.1);c.quadraticCurveTo(r*1.3,r*.4,r*1.55,r*.25)});if(ex==='arms')line(C,r*.13,()=>{c.moveTo(r*.45,0);c.lineTo(r*.85,-r*.55);c.lineTo(r*1.3,-r*.1)});line(K,r*.05,()=>{c.moveTo(r*.75,-r*.25);c.lineTo(r*1.1,-r*.65)});eye(r*.74,-r*.08,r*.12)},
+  slug(r,w,p,C,K){const q=Math.sin(p*4)*r*.1;P(C,()=>{c.moveTo(-r*1.3-q,r*.5);c.quadraticCurveTo(-r*.6,-r*.4,r*.2,-r*.35);c.quadraticCurveTo(r*1.1,-r*.45,r*1.15,r*.1);c.lineTo(r*1.15,r*.5)});for(let i=0;i<5;i++)P(K,()=>ell(-r*.8+i*r*.38,r*.02-(i&1)*r*.12,r*.1,r*.09));line(C,r*.1,()=>{c.moveTo(r*.85,-r*.2);c.lineTo(r*.8,-r*.7);c.moveTo(r*1.02,-r*.2);c.lineTo(r*1.15,-r*.65)});eye(r*.8,-r*.72,r*.12);eye(r*1.15,-r*.68,r*.12)},
+  centi(r,w,p,C,K){for(let i=0;i<11;i++){const x=-r*1.4+i*r*.26,y=Math.sin(p*5+i*.7)*r*.09;line(K,r*.06,()=>{c.moveTo(x,y);c.lineTo(x-r*.06+Math.sin(p*9+i)*r*.08,r*.4)});P(C,()=>ell(x,y,r*.18,r*.17))}P('#8f2a1a',()=>ell(r*1.45,0,r*.24,r*.21));line(K,r*.05,()=>{c.moveTo(r*1.55,-r*.1);c.lineTo(r*2,-r*.45);c.moveTo(r*1.6,0);c.lineTo(r*2.1,-r*.15)});eye(r*1.5,-r*.06,r*.09)},
+  urchin(r,w,p,C,K){line(C,r*.07,()=>{for(let i=0;i<22;i++){const a=i/22*TAU+Math.sin(p+i)*.04;c.moveTo(0,0);c.lineTo(Math.cos(a)*r*1.15,Math.sin(a)*r*1.05)}});P(K,()=>ell(0,0,r*.62,r*.56));eye(-r*.17,-r*.06,r*.15);eye(r*.22,-r*.06,r*.15)},
+  hermit(r,w,p,C,S){const q=Math.sin(p*7)*r*.08;line(C,r*.13,()=>{for(let i=0;i<3;i++){c.moveTo(r*.2,r*.15);c.lineTo(r*(.45+i*.25)+q*(i&1?1:-1),r*.7)}});P(S,()=>ell(-r*.25,-r*.2,r*.8,r*.72));line('#a8794a',r*.1,()=>{for(let i=0;i<20;i++){const a=i*.45,z=r*.62*(1-i/22);c.lineTo(-r*.25+Math.cos(a)*z,-r*.2+Math.sin(a)*z)}});P(C,()=>ell(r*.65,r*.15,r*.32,r*.26));P(C,()=>ell(r*1.05,r*.4+q,r*.3,r*.22));line(C,r*.07,()=>{c.moveTo(r*.65,0);c.lineTo(r*.62,-r*.35);c.moveTo(r*.8,0);c.lineTo(r*.88,-r*.32)});eye(r*.62,-r*.38,r*.12);eye(r*.88,-r*.35,r*.12)},
+  trilo(r,w,p,C,K){P(C,()=>{c.moveTo(-r*1.1,r*.45);c.quadraticCurveTo(-r*.8,-r*.45,0,-r*.48);c.quadraticCurveTo(r*1.1,-r*.45,r*1.15,r*.45)});line(K,r*.07,()=>{for(let i=0;i<6;i++){const x=-r*.8+i*r*.24;c.moveTo(x,r*.42);c.quadraticCurveTo(x+r*.1,-r*.1,x+r*.04,-r*.34+Math.abs(i-4)*r*.04)}});line(K,r*.07,()=>{for(let i=0;i<5;i++){const x=-r*.7+i*r*.32;c.moveTo(x,r*.45);c.lineTo(x+Math.sin(p*8+i)*r*.08,r*.65)}});eye(r*.72,-r*.05,r*.13)},
+  bat(r,w,p,C,K){const q=Math.sin(p*9)*r*.55;for(const g of[-1,1])P(K,()=>{c.moveTo(g*r*.15,-r*.1);c.quadraticCurveTo(g*r*.8,-r*.9-q,g*r*1.7,-r*.35-q);c.quadraticCurveTo(g*r*1.35,-r*.05-q*.5,g*r*1.15,r*.3-q*.3);c.quadraticCurveTo(g*r*.85,0,g*r*.6,r*.35);c.quadraticCurveTo(g*r*.4,r*.1,g*r*.1,r*.3)});P(C,()=>ell(0,r*.05,r*.36,r*.5));P(C,()=>{c.moveTo(-r*.32,-r*.5);c.lineTo(-r*.3,-r*1.05);c.lineTo(-r*.02,-r*.7);c.lineTo(r*.3,-r*1.05);c.lineTo(r*.34,-r*.5)});P(C,()=>ell(0,-r*.42,r*.36,r*.33));eye(-r*.12,-r*.45,r*.12);eye(r*.18,-r*.45,r*.12);P('#fff',()=>{c.moveTo(-r*.05,-r*.25);c.lineTo(0,-r*.12);c.lineTo(r*.05,-r*.25);c.moveTo(r*.1,-r*.25);c.lineTo(r*.15,-r*.12);c.lineTo(r*.2,-r*.25)})},
+  jelly2(r,w,p,C,K){line(K,r*.13,()=>{for(let i=-3;i<4;i++){c.moveTo(i*r*.26,r*.1);c.bezierCurveTo(i*r*.26+Math.sin(p*3+i)*r*.3,r*.7,i*r*.26-Math.sin(p*3+i)*r*.3,r*1.2,i*r*.3,r*1.8)}});P(C+'e6',()=>{c.moveTo(-r,r*.2);c.bezierCurveTo(-r,-r*1.3,r,-r*1.3,r,r*.2);c.quadraticCurveTo(0,r*.45,-r,r*.2)});for(let i=0;i<4;i++)P(K,()=>ell(-r*.42+i*r*.28,-r*.45,r*.11,r*.14));P('#3a4a66',()=>ell(-r*.2,-r*.05,r*.08,r*.1));P('#3a4a66',()=>ell(r*.25,-r*.05,r*.08,r*.1))}
+});
+Object.assign(ART,{
+  clam(r,w,p,C,K){const o=.12+Math.abs(Math.sin(p*2))*.25;for(const g of[1,-1])P(g<0?C:K,()=>{c.moveTo(-r*.9,0);c.bezierCurveTo(-r*.8,g*r*(1+o),r*.8,g*r*(1+o),r*.9,0);c.quadraticCurveTo(0,g*r*o*1.2,-r*.9,0)});line(K,r*.06,()=>{for(let i=-2;i<3;i++){c.moveTo(i*r*.26,-r*(.2+o*.6));c.lineTo(i*r*.36,-r*(.62+o*.5))}});eye(-r*.25,0,r*.16);eye(r*.25,0,r*.16)},
+  anemo(r,w,p,C,K){line(C,r*.2,()=>{for(let i=-3;i<4;i++){c.moveTo(i*r*.15,-r*.1);c.quadraticCurveTo(i*r*.3+Math.sin(p*2+i)*r*.2,-r*.7,i*r*.42+Math.sin(p*2+i)*r*.3,-r*1.15)}});P(K,()=>{c.moveTo(-r*.6,r*.6);c.quadraticCurveTo(-r*.7,-r*.2,0,-r*.2);c.quadraticCurveTo(r*.7,-r*.2,r*.6,r*.6)});eye(-r*.2,r*.15,r*.13);eye(r*.2,r*.15,r*.13)}
+});
+function drawFish(f){
+  const k=T[f.t],r=k.r,w=Math.sin(f.p*11)*r*.18;c.save();c.translate(f.x,f.y);
+  if(k.land&&k.foot&&!inMenu)P('#0000001c',()=>ell(0,k.foot*r,r*1.05,r*.12));
+  if(f.t==='jelly'){
+    c.strokeStyle='#ffb3dccc';c.lineWidth=4;c.lineCap='round';
+    for(let i=-2;i<3;i++){c.beginPath();c.moveTo(i*8,4);c.bezierCurveTo(i*8+Math.sin(f.p*3+i)*9,20,i*8-Math.sin(f.p*3+i)*9,34,i*9,50);c.stroke()}
+    P('#ff7fc4e6',()=>{c.moveTo(-r,6);c.bezierCurveTo(-r,-r*1.3,r,-r*1.3,r,6);c.quadraticCurveTo(r*.5,0,r*.33,7);c.quadraticCurveTo(0,0,-r*.33,7);c.quadraticCurveTo(-r*.5,0,-r,6)});
+    P('#ffffff66',()=>ell(-8,-11,7,4,-.5));P('#6b1f50',()=>ell(-6,-3,2.4,3));P('#6b1f50',()=>ell(6,-3,2.4,3));
+  }else{
+    if(k.up)c.scale(Math.cos(f.a)<0?-1:1,1);else{c.rotate(f.a);if(Math.cos(f.a)<0)c.scale(1,-1)}
+    if(k.art)ART[k.art](r,Math.sin(f.p*5)*r*.12,f.p,...(k.a||[]));else if(k.an)beast(r,k.an,f.p);else if(k.bd)bird(r,k.bd,f.p);else if(k.hk){c.scale(r/72,r/72);hunter(k.hk,0,Math.sin(f.p*5)*6,f.p)}else if(ART[f.t])ART[f.t](r,w,f.p);
+    if(f.t==='anchovy'){simple(r,r*1.25,r*.5,'#8fc9de','#4d8fae','#f2fbff',w);eye(r*.75,-1,2.4)}
+    if(f.t==='gold'){P('#ffd23f44',()=>ell(0,0,r*2.1+Math.sin(f.p*6)*3,r*1.7));simple(r,r*1.2,r*.8,'#ffc21a','#e88b00','#fff0a6',w);eye(r*.65,-2,3.4)}
+    if(f.t==='clown'){P('#d94f0c',()=>{c.moveTo(-r*.6,-r*.5);c.quadraticCurveTo(0,-r*1.3,r*.5,-r*.5)});
+      simple(r,r*1.15,r*.75,'#ff8126','#d94f0c','#ffa552',w);c.save();c.beginPath();ell(0,0,r*1.15,r*.75);c.clip();c.fillStyle='#fff';c.fillRect(r*.12,-r,r*.3,r*2);c.fillRect(-r*.65,-r,r*.26,r*2);c.restore();eye(r*.75,-3,3.4)}
+    if(f.t==='puffer'){c.strokeStyle='#8a6a10';c.lineWidth=3;for(let i=0;i<14;i++){const a=i/14*TAU;c.beginPath();c.moveTo(Math.cos(a)*r*.8,Math.sin(a)*r*.8);c.lineTo(Math.cos(a)*r*1.22,Math.sin(a)*r*1.22);c.stroke()}
+      simple(r,r,r*.92,'#e8c23a','#b98d14','#fff8dc',w);P('#b98d14',()=>ell(-6,-11,4,3));P('#b98d14',()=>ell(4,-14,3,2));eye(r*.5,-4,5.5);P('#a0522d',()=>ell(r*.92,4,3,4))}
+    if(f.t==='tuna'){P('#1d3f73',()=>{c.moveTo(-r*.3,-r*.4);c.lineTo(-r*.35,-r*.85);c.lineTo(r*.35,-r*.4)});simple(r,r*1.35,r*.52,'#2d5fa8','#1d3f73','#dbe9f5',w);
+      c.fillStyle='#ffd23f';for(let i=0;i<4;i++){c.beginPath();c.moveTo(-r*.5-i*8,-r*.46+i*3);c.lineTo(-r*.62-i*8,-r*.62+i*3);c.lineTo(-r*.68-i*8,-r*.4+i*3);c.fill()}eye(r*.95,-4,4.6)}
+    if(f.t==='barra'){P('#3c5a3a',()=>{c.moveTo(-r*.7,-r*.2);c.lineTo(-r*.8,-r*.6);c.lineTo(-r*.3,-r*.25)});
+      simple(r,r*1.5,r*.33,'#6d8f5e','#3c5a3a','#e8efd6',w);c.strokeStyle='#3c5a3a';c.lineWidth=3;for(let i=0;i<5;i++){c.beginPath();c.moveTo(-r+i*12,-r*.24);c.lineTo(-r+4+i*12,-1);c.stroke()}
+      P('#8d1f35',()=>{c.moveTo(r*.95,4);c.lineTo(r*1.5,0);c.lineTo(r*1.4,10)});c.fillStyle='#fff';for(let i=0;i<3;i++){c.beginPath();c.moveTo(r*1.08+i*6,3);c.lineTo(r*1.2+i*6,2);c.lineTo(r*1.14+i*6,8);c.fill()}eye(r*1.02,-5,4.4)}
+    if(f.t==='gull'){const g=Math.sin(f.p*9)*13;P('#fff',()=>ell(0,0,r*1.1,r*.5));P('#dbe6ec',()=>{c.moveTo(-6,-2);c.quadraticCurveTo(-10,-8-g,-22,-10-g*1.4);c.quadraticCurveTo(-2,-14-g,7,-2)});P('#fff',()=>ell(r,-5,6.5,6));P('#ff9d2e',()=>{c.moveTo(r+5,-7);c.lineTo(r+15,-3);c.lineTo(r+5,-2)});P('#10202c',()=>ell(r+2,-6,1.6,1.6))}
+  }
+  c.restore();
+}
+const side=(n,f)=>Array.from({length:n},(_,i)=>{const d=60+(i>>1)/(n/2)*(LAND+300)+rnd(-40,40);return f(i&1?WW+d:-d,d)});
+const lumps=side(130,(x,d)=>{const w=rnd(220,420),X=x<0?x-w:x+w,i=Math.max(0,zone(X));return{x:X,w,h:rnd(110,230)*(i===1?.6:1),c:ZONES[i].hill[Math.random()*3|0],v:(i===3||i===4||i===8)&&Math.random()<(i===8?.9:.55)?i:0}});
+const trees=side(420,(x,d)=>{const i=Math.max(0,zone(x));return{x,k:d<420?0:ZONES[i].trees[Math.random()*ZONES[i].trees.length|0],z:rnd(.8,1.5)}});
+const pools=side(130,x=>({x,w:rnd(50,130)})).filter(q=>{const i=zone(q.x);return i===2||i===4});
+for(const a of[lumps,trees,pools]){ // 끝부분 풍경을 반대편에도 복사
+  for(let i=a.length;i--;)if(inland(a[i].x)<-LAND)a.splice(i,1);
+  for(const q of[...a])if(inland(q.x)<10000-LAND)a.push({...q,x:q.x<0?q.x+ALL:q.x-ALL});
+}
+const flakes=Array.from({length:60},()=>[Math.random(),Math.random(),rnd(1.5,4)]);
+function tree(q){
+  if(q.k>3)return plant(q);
+  c.save();c.translate(q.x,ground(q.x)+4);c.scale(q.z,q.z);const w=calm?0:Math.sin(t+q.x)*4;
+  if(q.k===0){line('#a87445',13,()=>{c.moveTo(0,0);c.quadraticCurveTo(-6,-60,14+w,-120)});for(const a of[-2.9,-2.3,-1.5,-.8,-.2])line('#3fa34d',11,()=>{const x=14+w,y=-120;c.moveTo(x,y);c.quadraticCurveTo(x+Math.cos(a)*40,y+Math.sin(a)*40-6,x+Math.cos(a)*68,y+Math.sin(a)*24+16)});P('#7a4a24',()=>{ell(8+w,-112,7,7);ell(20+w,-112,7,7)})}
+  else if(q.k===1){line('#8a5a33',15,()=>{c.moveTo(0,0);c.lineTo(0,-70)});P('#3c9a4a',()=>{ell(w*.5,-104,48,42);ell(-28+w*.5,-82,30,26);ell(28+w*.5,-82,30,26)});P('#62bd5e',()=>ell(-10+w*.5,-118,26,18));for(const[a,b]of[[-24,-92],[18,-112],[26,-80]])P('#ff5a4e',()=>ell(a+w*.5,b,5,5))}
+  else if(q.k===2){line('#7a4f2b',14,()=>{c.moveTo(0,0);c.lineTo(0,-30)});for(let i=0;i<3;i++)P(i%2?'#2f8f56':'#277a4a',()=>{const y=-24-i*34,m=46-i*11;c.moveTo(-m,y);c.lineTo(m,y);c.lineTo(w*.3*i,y-58)})}
+  else{P('#4faa4d',()=>{ell(-22,-16,26,22);ell(8,-24,30,28);ell(32,-12,22,18)});for(const[a,b]of[[-20,-20],[6,-34],[28,-16]])P('#fff',()=>ell(a,b,4.5,4.5))}
+  c.restore();
+}
+const tint=[120,200,240,0];
+const weeds=Array.from({length:74},(_,i)=>({x:i*75+rnd(-25,25),h:rnd(60,190),c:['#0f7f6b','#17976f','#0b6a66'][i%3]}));
+const rocks=Array.from({length:35},(_,i)=>({x:i*160+rnd(-50,50),r:rnd(30,80),c:i%3}));
+const bub=Array.from({length:64},()=>({x:rnd(0,WW),y:rnd(0,WH),r:rnd(2,7)}));
+function hill(col,par,base,amp,L,R,B){
+  const o=cam.x*par;c.fillStyle=col;c.beginPath();c.moveTo(L,B);
+  for(let x=L;x<=R+40;x+=40){const u=x-o;c.lineTo(x,base-Math.sin(u*.004)*amp-Math.sin(u*.0093+2)*amp*.5)}
+  c.lineTo(R+40,B);c.fill();
+}
+function draw(){
+  c.setTransform(dpr,0,0,dpr,0,0);
+  const sx=shake>.5?rnd(-shake,shake):0,sy=shake>.5?rnd(-shake,shake):0,k=cam.k;
+  c.translate(W/2+sx,H/2+sy);c.scale(k,k);c.translate(-cam.x,-cam.y);
+  const L=cam.x-W/2/k-20,R=cam.x+W/2/k+20,Tp=cam.y-H/2/k-20,B=cam.y+H/2/k+20;
+  let g;
+  if(Tp<0){g=c.createLinearGradient(0,-420,0,0);g.addColorStop(0,'#59c4f2');g.addColorStop(1,'#ffe9b8');c.fillStyle=g;c.fillRect(L,Tp,R-L,-Tp+4);
+    P('#fff6cf',()=>ell(cam.x+W/k*.28,-190,46,46));
+    const zt=zone(cam.x),tg=ZONES[Math.max(0,zt)].tint;for(let i=0;i<4;i++)tint[i]+=((zt<0&&i===3?0:tg[i])-tint[i])*.04;
+    if(tint[3]>.01){c.fillStyle=`rgba(${tint[0]|0},${tint[1]|0},${tint[2]|0},${tint[3]})`;c.fillRect(L,Tp,R-L,-Tp+4)}
+    for(let i=-4;i<12;i++){const x=cam.x+(((i&7)*420-cam.x*.6)%3360+3360)%3360-1680+(i<0?-3360:i>7?3360:0);if(x<L-500||x>R+100)continue;for(let j=0;j<4;j++){const X=x+j*170-(j>1?300:0),y=-170-i%3*45-j*225;if(y>Tp-40)P('#ffffffd9',()=>{ell(X,y,60,18);ell(X+26,y-14,34,20)})}}}
+  g=c.createLinearGradient(0,0,0,WH);g.addColorStop(0,'#35c5dc');g.addColorStop(.45,'#0f86b3');g.addColorStop(1,'#07426b');
+  c.fillStyle=g;c.fillRect(L,0,R-L,Math.max(B,WH)+10);
+  for(let i=0;i<9;i++){const x=i*430+cam.x*.25-200+(calm?0:Math.sin(t*.3+i)*24);g=c.createLinearGradient(0,0,0,820);g.addColorStop(0,'#ffffff30');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.beginPath();c.moveTo(x,0);c.lineTo(x+90,0);c.lineTo(x-90,820);c.lineTo(x-300,820);c.fill()}
+  hill('#0d6f98',.5,WH-230,90,L,R,B+400);hill('#0a5a80',.25,WH-130,60,L,R,B+400);
+  // 육지 뒤 언덕과 나무
+  if(L<0||R>WW)for(const q of lumps)if(q.x+q.w>L&&q.x-q.w<R){
+    if(!q.v)P(q.c,()=>c.ellipse(q.x,-30,q.w,q.h,0,Math.PI,0));
+    else{const X=q.x,w=q.w*.75,H2=q.h*1.7;P(q.v===3?'#8f5a4c':q.v===8?'#8a93a0':'#a9cbe0',()=>{c.moveTo(X-w,-20);c.quadraticCurveTo(X-w*.3,-H2*.4,X-w*.16,-H2);c.lineTo(X+w*.16,-H2);c.quadraticCurveTo(X+w*.3,-H2*.4,X+w,-20)});
+      if(q.v===3){P('#ff7a3c',()=>{ell(X,-H2,w*.16,7);c.moveTo(X-8,-H2);c.lineTo(X-14,-H2*.62);c.lineTo(X+2,-H2*.7);c.lineTo(X+12,-H2)});for(let i=0;i<3;i++)P('#ffffff66',()=>ell(X+i*16+(calm?0:Math.sin(t*.7+i)*8),-H2-26-i*24,15+i*8,12+i*6))}
+      else P('#fff',()=>{c.moveTo(X-w*.24,-H2*.7);c.lineTo(X-w*.16,-H2);c.lineTo(X+w*.16,-H2);c.lineTo(X+w*.24,-H2*.7);c.lineTo(X+w*.08,-H2*.8);c.lineTo(X-w*.05,-H2*.66)})}}
+  if(L<60||R>WW-60)for(const q of trees)if(q.x>L-120&&q.x<R+120)tree(q);
+  const top=col=>(a,b,off,bot)=>{a=Math.max(a,L);b=Math.min(b,R+24);if(a<b)P(col,()=>{for(let x=a;x<b+24;x+=24)c.lineTo(Math.min(x,b),ground(Math.min(x,b))+off);for(let x=b;x>a-24;x-=24)c.lineTo(Math.max(x,a),bot==null?B+400:ground(Math.max(x,a))+bot)})};
+  top('#e9cd8e')(L,R+24,0);
+  if(R>1300&&L<2300)wreck(1800);if(R>3100&&L<3500)chest(3300);
+  for(let j=0;j<2*NZ;j++){if(j===NZ)continue;const q=ZONES[ORDER[j<NZ?j:2*NZ-1-j]],e0=j?j*BW:30,e1=(j===NZ-1?NZ+1:j+1)*BW;for(const[a,b]of[[-e1,-e0],[WW+e0,WW+e1]])if(b>L&&a<R){top(q.soil[0])(a,b,20);top(q.soil[1])(a,b,-3,24);top(q.soil[2])(a,b,-3,7)}}
+  for(const q of pools)if(q.x+q.w>L&&q.x-q.w<R){const i=zone(q.x);P(i===2?'#3f7f78':'#8fd0ea',()=>ell(q.x,ground(q.x)+7,q.w,8));P(i===2?'#6fb09a':'#e2f6ff',()=>ell(q.x-q.w*.2,ground(q.x)+5,q.w*.45,2.5))}
+  for(const q of weeds){if(q.x<L-60||q.x>R+60||ground(q.x)<420)continue;const y=ground(q.x)+6,w=calm?0:Math.sin(t*1.3+q.x)*16;P(q.c,()=>{c.moveTo(q.x-9,y);c.quadraticCurveTo(q.x-16+w*.3,y-q.h*.5,q.x+w,y-q.h);c.quadraticCurveTo(q.x+16+w*.3,y-q.h*.5,q.x+9,y)})}
+  for(const q of rocks){if(ground(q.x)<420)continue;const y=ground(q.x)+6,col=['#ff7d6b','#0b4a68','#e85a8b'][q.c],r=q.r;if(q.c===1)P(col,()=>c.ellipse(q.x,y,r,r*.8,0,Math.PI,0));
+    else{c.strokeStyle=col;c.lineCap='round';c.lineWidth=r*.2;for(let j=-2;j<3;j++){c.beginPath();c.moveTo(q.x,y);c.quadraticCurveTo(q.x+j*r*.2,y-r*.5,q.x+j*r*.42,y-r*(1.15-Math.abs(j)*.18));c.stroke()}}}
+  P('#ffffff44',()=>{for(const b of bub){const y=((b.y-t*26*(b.r/5))%WH+WH)%WH;c.moveTo(b.x+b.r,y);ell(b.x,y,b.r,b.r)}});
+  if(Tp<20){c.strokeStyle='#f4fdff';c.lineWidth=6;c.beginPath();for(let x=Math.max(L,112);x<=Math.min(R,WW-112);x+=16)c.lineTo(x,Math.sin(x*.03+t*2)*4);c.stroke()}
+  for(const f of fish)if(f.x>L-250&&f.x<R+250&&f.y>Tp-200&&f.y<B+200){const q=T[f.t];if(q.r*k<4.6+qual*2)P(dot(q,f.t),()=>ell(f.x,f.y,q.r*1.2,q.r*.65));else drawFish(f)}
+  shark();
+  for(const b of bits){c.globalAlpha=clamp(b.l,0,1);P(b.col,()=>ell(b.x,b.y,b.r,b.r))}
+  c.textAlign='center';c.lineJoin='round';
+  for(const m of texts){c.globalAlpha=clamp(m.l*2,0,1);const z=m.z/k*clamp(k+.25,.8,1);c.font=z+'px Jua,"Apple SD Gothic Neo",sans-serif';c.lineWidth=z*.24;c.strokeStyle='#06395c';c.strokeText(m.m,m.x,m.y);c.fillStyle=m.col;c.fillText(m.m,m.x,m.y)}
+  c.globalAlpha=1;c.setTransform(dpr,0,0,dpr,0,0);
+  if(tint[3]>.45&&zone(cam.x)===4)for(const q of flakes)P('#fff',()=>ell(((q[0]*W+Math.sin(t+q[1]*9)*20-(cam.x+turns*ALL)*.3)%W+W)%W,(q[1]*H+t*q[2]*18)%H,q[2],q[2]));
+  if(state==='play'&&stick){const q=38+Math.sin(t*8)*5;P('#ffffff33',()=>ell(stick.x,stick.y,q,q));P('#ffffff88',()=>ell(stick.x,stick.y,15,15))}
+}
+const big=n=>n<1e6?n.toLocaleString():n<1e8?Math.floor(n/1e4).toLocaleString()+'만':n<1e12?(n/1e8).toFixed(n<1e10?1:0)+'억':Math.floor(n/1e12).toLocaleString()+'조';
+function hud(){
+  $('score').textContent=big(s.score);$('lvl').textContent=s.lv+'단계';$('len').textContent='몸길이 '+meters(s.lv);
+  $('xp').firstChild.style.width=clamp((s.xp-need(s.lv-1))/(need(s.lv)-need(s.lv-1))*100,0,100)+'%';
+}
+
+/* 상태 */
+function show(on){if(on)note();$('menu').hidden=on;$('menu').classList.add('shade');$('menu').scrollTop=0;$('hud').hidden=!on;stick=null;mark()}
+const save=()=>{if(s.score>best){best=s.score;try{localStorage.setItem('shark-best',best)}catch(e){}}};
+function start(){audio();head=null;s=fresh();if(flies()){s.y=-240;s.air=true;cam.y=-100}fish=[];bits=[];texts=[];stock(true);school();state='play';show(true)}
+function pause(){state='pause';save();show(false);$('ttl').textContent='잠깐 멈춤';$('sub').textContent='지금 '+big(s.score)+'점, 최고 '+big(best)+'점';
+  $('how').textContent='다른 친구를 누르면 바꿔서 이어서 놀아요';$('go').hidden=$('again').hidden=false}
+function resume(){audio();state='play';show(true)}
+let tab=0,shown=[];
+function tabTo(i){
+  tab=i;shown=i?Object.keys(KIND).filter(k=>KIND[k].cat===i):STARS;
+  $('tabs').innerHTML=TABS.map((n,j)=>`<button id="tab-${j}" role="tab" aria-selected="${j===i}">${n}</button>`).join('');
+  $('pick').innerHTML=shown.map(k=>`<button id="k-${k}"${KIND[k].name.length>6?' class="long"':''}><canvas width="180" height="120"></canvas>${KIND[k].name}</button>`).join('');mark();
+}
+const mark=()=>{for(const k of shown)$('k-'+k).setAttribute('aria-pressed',state!=='menu'&&k===kind)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tabTo(+b.id.slice(4));pt=0;previews(0)}};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.id.slice(2);kind=k;if(state==='pause'){s.kind=k;s.gr=false;fish=fish.filter(f=>!own(f.t));resume()}else start()};
+const how0=$('how').innerHTML;let pt=0;
+let odd=0;
+function previews(dt){pt+=dt;const N=shown.length,all=dt===0;for(let j=0;j<(all?N:Math.min(N,16));j++){const i=all?j:odd++%N,k=shown[i],K=KIND[k];c=$('k-'+k).firstChild.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,180,120);
+  const far=K.whip?.62:/narwhal|saw$|eel|gobli|moray|conge|gavi/.test(k)?.8:1;c.setTransform(1.02*far,0,0,1.02*far,/^(narwhal|saw|gobli)$/.test(k)?82:K.whip?118:K.tail==='eel'?112:98,k==='plesi'?72:k==='octo'||k==='polar'?56:64);
+  if(K.t)c.setTransform(K.fit,0,0,K.fit,K.up?84:92,K.oy);
+  hunter(k,calm?.5:Math.max(0,Math.sin(pt*3+i*1.2)),calm?0:Math.sin(pt*5+i)*6,calm?1:pt+i)}c=main}
+tabTo(0);previews(0);$('go').onclick=resume;$('again').onclick=()=>{
+  save();s=fresh();fish=[];bits=[];texts=[];head=null;cam.x=s.x;cam.y=s.y;stock(true);state='menu';
+  $('ttl').textContent='꿀꺽 상어';$('sub').textContent='누구로 놀까요? 누르면 바로 시작해요';$('how').innerHTML=how0;$('go').hidden=$('again').hidden=true;mark();$('menu').scrollTop=0;
+};
+$('pause').onclick=pause;
+const sl=()=>$('snd').textContent=mute?'소리 끔':'소리 켬';sl();
+$('snd').onclick=()=>{mute=!mute;sl();try{localStorage.setItem('shark-mute',mute?'1':'0')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
+function size(){
+  W=innerWidth;H=innerHeight;const a=$('app');
+  a.classList.toggle('wide',W>=560);a.classList.toggle('short',H<520&&W>H);
+  dpr=Math.min([2,1.5,1][qual],devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;head=null;stick=null;
+}
+// 전체 화면
+const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const note=m=>{$('note').hidden=!m;$('note').textContent=m||''};
+let fsTried=false;
+async function goFull(){const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)throw 0;await f.call(e,{navigationUI:'hide'})}
+// 휴대폰을 가로로 돌리고 누르면 한 번 자동으로 시도, 막힌 앱에서는 조용히 넘어감
+function autoFull(){
+  if(fsTried||fsOn()||W<H||!matchMedia('(pointer:coarse)').matches)return;
+  fsTried=true;goFull().catch(()=>{});
+}
+$('app').addEventListener('click',e=>{if(!e.target.closest('#full'))autoFull()});
+$('full').onclick=async()=>{
+  note();fsTried=true;
+  try{if(fsOn())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await goFull()}
+  catch(_){note('전체 화면은 이 앱에서 막혀 있어요. 크롬에서 열어 보세요');$('full').hidden=true}
+};
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{$('full').textContent=fsOn()?'전체 화면 끄기':'전체 화면';size()});
+
+addEventListener('resize',size);size();cam.k=Math.sqrt(W*H)/695;
+function loop(n){
+  const raw=(n-last)/1000||0,dt=Math.min(.034,raw);last=n;
+  // 계속 느리면 화질과 동물 수를 한 단계씩 낮춤
+  if(state==='play'&&raw<.25){slow=Math.max(0,slow+(raw>.045?1:-.5));if(slow>90&&qual<2){qual++;slow=0;size()}}
+
+  if(state!=='pause'){step(dt);fx(dt)}
+  draw();if(state==='play')hud();else previews(dt);requestAnimationFrame(loop);
+}
+function boot(d){
+  if(d&&d.s){s=Object.assign(fresh(),d.s);if(!KIND[s.kind])s.kind='white';kind=s.kind;s.sayAt=0;s.z=sizeAt(s.lv);s.g=growAt(s.lv);cam.x=s.x;cam.y=s.y;stock(true);pause()}else stock(true);
+  requestAnimationFrame(loop);
+}
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>state==='play'||state==='pause'?{s}:{});
+if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>
